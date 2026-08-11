@@ -1,0 +1,10 @@
+# 由 claude-code-global 管理，非必要请勿手动编辑
+source: git@github.com:pkulijing/claude-code-global.git
+template_commit: 055e1b39141780619ffc3a49d613dc6791c9325b
+bootstrap_time: 2026-08-11T13:33:46+00:00
+stacks:
+  - stack: python-uv
+    path: .
+    variants: {}
+    skipped:
+      - ".gitlab-ci.yml: 项目托管在 GitHub，变体组两份均未落地"

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.coverage
+htmlcov/
+.cache/
+
+# 注意：uv.lock 应当 commit 进 git（uv 官方推荐），所以这里不忽略
+
+# Env files（本地真实值，不进 git）
+.env
+.env.local
+*.local.env
+
+# Editors / OS
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.vscode/*.log
+
+# 教材原文与其派生产物：11MB 二进制不进 git 历史，派生文本可由 book.pdf 重新生成。
+# 获取方式见 README.md「教材获取」。
+book.pdf
+book/

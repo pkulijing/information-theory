@@ -1,0 +1,59 @@
+# GitHub Issues 三轴 label 集合：type / area / priority。
+# bootstrap / sync-project-config 会读此文件后调 `gh label create --force` 写到 GitHub。
+#
+# - type 与 priority 是项目无关的，全集如下，不要删
+# - area 是项目特异的，下面给了 placeholder 一两条，**请按本项目实际模块自行替换**
+#
+# 颜色参考：
+#   红 B60205 / 橙 D93F0B / 黄 FBCA04 / 绿 0E8A16 / 蓝 1D76DB / 紫 5319E7 / 灰 BFD4F2
+
+# ---------- type ----------
+- name: "type:feat"
+  color: "0E8A16"
+  description: "新功能"
+- name: "type:bug"
+  color: "B60205"
+  description: "bug 修复"
+- name: "type:refactor"
+  color: "FBCA04"
+  description: "重构 / 内部结构调整"
+- name: "type:perf"
+  color: "D93F0B"
+  description: "性能优化"
+- name: "type:test"
+  color: "5319E7"
+  description: "测试基建"
+- name: "type:docs"
+  color: "1D76DB"
+  description: "文档"
+
+# ---------- priority ----------
+- name: "priority:P0"
+  color: "B60205"
+  description: "必须做、不做有重大风险"
+- name: "priority:P1"
+  color: "D93F0B"
+  description: "重大新功能 / 用户能感知的明显问题"
+- name: "priority:P2"
+  color: "FBCA04"
+  description: "一般小功能 / 偶发问题 / 触发面窄"
+
+# ---------- area ----------（本仓库按教材部分划分；档位见 docs/DEVTREE.md）
+- name: "area:compression"
+  color: "BFD4F2"
+  description: "Part I 数据压缩：熵、典型集、符号码、流式编码（Ch 1-7）"
+- name: "area:channel"
+  color: "C5DEF5"
+  description: "依赖变量与信道：互信息、信道容量、编码定理（Ch 8-11）"
+- name: "area:graphs"
+  color: "BFDADC"
+  description: "图上的推断：消息传递、belief propagation（Ch 16, 26）"
+- name: "area:inference"
+  color: "D4C5F9"
+  description: "Part IV 概率与推断：EM、模型比较、MCMC、变分法、决策论（Ch 20-37）"
+- name: "area:neuralnet"
+  color: "F9D0C4"
+  description: "Part V 神经网络：单神经元、学习即推断、Hopfield、高斯过程（Ch 38-46）"
+- name: "area:infra"
+  color: "E4E669"
+  description: "仓库工具链：PDF 检索、测试、CI、文档骨架"
