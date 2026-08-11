@@ -19,6 +19,32 @@ AI 在这里的定位**不是讲解者，是陪练、判卷者与摩擦消除器
 
 不做「读 / 不读」的二元取舍，用**精读 / 通读 / 索引**三档制，把「值不值得深入」的决策推迟到读过之后。各章档位与进度的单一真源是 [docs/DEVTREE.md](docs/DEVTREE.md)。
 
+## 进度
+
+- **未关闭项速览**：[按 priority 过滤的 open issues](https://github.com/pkulijing/information-theory/issues?q=is%3Aissue+is%3Aopen+label%3Apriority%3AP0%2Cpriority%3AP1%2Cpriority%3AP2) —— issue 是需求的单一真源，无本地索引文件
+- **章节档位与轮次**：[docs/DEVTREE.md](docs/DEVTREE.md)
+
+## 教材检索
+
+`book.pdf` 本身不可检索。构建一次派生产物（约 10 秒，产物落 `book/`，已 gitignore）：
+
+```bash
+uv run python -m itila.corpus.build
+```
+
+之后按章节 / 页码 / 习题标记取原文：
+
+```bash
+uv run python -m itila.corpus.query chapter 8      # 第 8 章正文 + 页码区间
+uv run python -m itila.corpus.query must 8         # 只列必做题（老鼠标记）
+uv run python -m itila.corpus.query code 6         # 只列需编程的题（第 5 步题源）
+uv run python -m itila.corpus.query page 13        # 按书页码取原文
+```
+
+全书 50 章、418 道习题，每题带难度、推荐等级、是否需计算机、解答页码。实现见
+[`src/itila/corpus/`](src/itila/corpus/)，方案与实证过程见
+[docs/0-教材检索工具链/](docs/0-教材检索工具链/)。
+
 ## 教材获取
 
 `book.pdf` 不入 git（11MB 二进制）。作者 David MacKay 生前将全书免费开放下载：

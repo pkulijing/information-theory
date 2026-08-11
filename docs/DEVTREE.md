@@ -13,11 +13,99 @@
 
 ## 可视化
 
-> 尚无开发轮次。完成 round 0 后再次调用 `/devtree` 渲染。
+```mermaid
+%%{init: {'flowchart': {'rankSpacing': 30, 'nodeSpacing': 20}}}%%
+graph TD
+  classDef genesis  fill:#d4edda,stroke:#28a745,color:#155724,font-weight:bold
+  classDef feature  fill:#cce5ff,stroke:#0d6efd,color:#003d8f,font-weight:bold
+  classDef bugfix   fill:#f8d7da,stroke:#dc3545,color:#721c24,font-weight:bold
+  classDef refactor fill:#fff3cd,stroke:#ffc107,color:#664d03,font-weight:bold
+  classDef infra    fill:#e2d9f3,stroke:#6f42c1,color:#3d1a78,font-weight:bold
+  classDef research fill:#e2e3e5,stroke:#6c757d,color:#383d41,font-weight:bold
+  classDef epic     fill:#f8f9fa,stroke:#adb5bd,color:#495057,font-weight:bold,font-size:15px
+
+  ROOT["information-theory"]:::epic
+  ROOT --> infra["工程基建"]:::epic
+  ROOT --> p1["第一部分 数据压缩"]:::epic
+  ROOT --> ch["依赖变量与信道"]:::epic
+  ROOT --> gr["图上的推断"]:::epic
+  ROOT --> p4["第四部分 概率与推断"]:::epic
+  ROOT --> p5["第五部分 神经网络"]:::epic
+  infra --> infra1
+  p1 --> p1a
+  p1 --> p1b
+  p1 --> p1c
+  ch --> ch1
+  gr --> gr1
+  p4 --> p4a
+  p4 --> p4b
+  p4 --> p4c
+  p4 --> p4d
+  p4 --> p4e
+  p5 --> p5a
+  p5 --> p5b
+
+  subgraph infra1["🔄 工具链与仓库骨架"]
+    direction TB
+    N0["📦 0 · 教材检索工具链"]:::infra
+  end
+
+  subgraph p1a["🔄 概率与熵基础"]
+    direction TB
+  end
+
+  subgraph p1b["🔄 信源编码与符号码"]
+    direction TB
+  end
+
+  subgraph p1c["🔄 流式编码"]
+    direction TB
+  end
+
+  subgraph ch1["🔄 依赖变量与互信息"]
+    direction TB
+  end
+
+  subgraph gr1["🔄 消息传递"]
+    direction TB
+  end
+
+  subgraph p4a["🔄 聚类与最大似然"]
+    direction TB
+  end
+
+  subgraph p4b["🔄 精确推断与模型比较"]
+    direction TB
+  end
+
+  subgraph p4c["🔄 蒙特卡洛方法"]
+    direction TB
+  end
+
+  subgraph p4d["🔄 变分法"]
+    direction TB
+  end
+
+  subgraph p4e["🔄 决策论与贝叶斯观点"]
+    direction TB
+  end
+
+  subgraph p5a["🔄 学习即推断"]
+    direction TB
+  end
+
+  subgraph p5b["🔄 高斯过程"]
+    direction TB
+  end
+```
 
 ## 节点索引
 
-> 尚无开发轮次。完成 round 0 后再次调用 `/devtree` 渲染。
+> 最后更新：2026-08-12 | 共 1 轮
+
+| # | 名称 | 类型 | 所属 Epic | 一句话描述 |
+| - | - | - | - | - |
+| 0 | 教材检索工具链 | 📦 工程 | 工具链与仓库骨架 | 把 book.pdf 切成按章可检索的文本，建立页码映射与 418 道习题的结构化索引 |
 
 ## 章节分档
 
@@ -104,7 +192,7 @@ Ch 11（Error-Correcting Codes and Real Channels，剑桥课收但通信工程�
 #### 工具链与仓库骨架
 
 - 状态：进行中
-- 轮次：（待 round 0 完成后填写）
+- 轮次：0
 
 ### 第一部分 数据压缩
 
