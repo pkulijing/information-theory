@@ -1,0 +1,2 @@
+# 每轮开发的独立 git worktree（由 /start 创建、/finish 清理），不入 git。
+worktrees/
