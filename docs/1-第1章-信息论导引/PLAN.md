@@ -4,22 +4,24 @@
 
 ## 0. 本章的物理版图（读之前先把地形摸清）
 
-由 `itila.corpus.query` 从 `book.pdf` 实测得出，不凭记忆：
+由 `itila.corpus.query` 从 `book.pdf` 实测得出，不凭记忆。**换算关系 PDF 页 = 书页 + 12**（PDF 15 底部印的书页是 3）：
 
 | 节 | 标题 | 书页 | PDF 页 |
 | - | - | - | - |
-| 1.1 | How can we achieve perfect communication over an imperfect, noisy communication channel? | 4-6 | 15-17 |
-| 1.2 | Error-correcting codes for the binary symmetric channel | 6-14 | 17-26 |
-| └ | Repetition codes | 6-9 | 17-20 |
-| └ | Block codes – the (7, 4) Hamming code | 9-11 | 20-22 |
-| └ | Syndrome decoding for the Hamming code | 11-12 | 22-23 |
-| └ | General view of decoding for linear codes: syndrome decoding | 12-13 | 23-24 |
-| └ | Summary of codes' performances | 13-14 | 24-26 |
-| 1.3 | What performance can the best codes achieve? | 14-16 | 26-27 |
-| └ | Shannon's noisy-channel coding theorem | 16 | 27 |
-| 1.4 | Summary | 16 | 27 |
-| 1.5 | Further exercises | 17 | 28 |
-| 1.6 | Solutions | 17-21 | 28-33 |
+| 1.1 | How can we achieve perfect communication over an imperfect, noisy communication channel? | 3-5 | 15-17 |
+| 1.2 | Error-correcting codes for the binary symmetric channel | 5-14 | 17-26 |
+| └ | Repetition codes | 5-8 | 17-20 |
+| └ | Block codes – the (7, 4) Hamming code | 8-10 | 20-22 |
+| └ | Syndrome decoding for the Hamming code | 10-11 | 22-23 |
+| └ | General view of decoding for linear codes: syndrome decoding | 11-12 | 23-24 |
+| └ | Summary of codes' performances | 13 | 25 |
+| 1.3 | What performance can the best codes achieve? | 14-15 | 26-27 |
+| └ | Shannon's noisy-channel coding theorem | 15 | 27 |
+| 1.4 | Summary | 15-16 | 27-28 |
+| 1.5 | Further exercises | 16 | 28 |
+| 1.6 | Solutions | 16-21 | 28-33 |
+
+> `query chapter 1` 报的章起始页为「书页 4」，比实际大 1（章首页实为书页 3）—— 是 `corpus` 的章起始页判定问题，习题页码不受影响（已逐条核对）。留待日后单独开轮修，不在本轮范围。
 
 习题（共 11 道，其中「老鼠」必做 8 道、`C` 标记 0 道）：
 
@@ -41,12 +43,12 @@
 
 CLAUDE.md 要求「粒度要细，每一节走一遍」。第 1 章切成 **4 个单元**，每个单元独立走一遍 0→1→2→3，做题按单元穿插：
 
-| 单元 | 覆盖 | 书页 | 单元后做的题 |
-| - | - | - | - |
-| **A** | 1.1 全节 | 4-6 | — |
-| **B** | 1.2 Repetition codes | 6-9 | Ex 1.2、1.3 |
-| **C** | 1.2 Hamming code + syndrome decoding + 性能小结 | 9-14 | Ex 1.4-1.8 |
-| **D** | 1.3 + 1.4 | 14-16 | Ex 1.9、1.10、1.11 |
+| 单元 | 覆盖 | 书页 | PDF 页 | 单元后做的题 |
+| - | - | - | - | - |
+| **A** | 1.1 全节 | 3-5 | 15-17 | — |
+| **B** | 1.2 Repetition codes | 5-8 | 17-20 | Ex 1.2、1.3 |
+| **C** | 1.2 Hamming code + syndrome decoding + 性能小结 | 8-13 | 20-25 | Ex 1.4-1.8 |
+| **D** | 1.3 + 1.4 | 14-16 | 26-28 | Ex 1.9、1.10、1.11 |
 
 **Ex 1.9-1.11 刻意压到单元 D 之后**：这三道是「你自己设计一个码」的开放题，题干本身写着「做不出来才是重点」。先自己撞一遍南墙，再读 1.3 节 Shannon 的翻盘结论，才有被证伪的学习信号；顺序反了就成了「知道答案后做题」。
 
