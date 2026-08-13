@@ -119,10 +119,15 @@ $$
 3. Hamming Code: K=4, N=7, 填入三个两两相交的圆中，原始的四个 bit 都是共享的（1，2，4 两两共享，3 被三个原共享），5，6，7 分别由一个圆独享。
 4. codeword: t 的可能值的字典，由于后三个 bit 是从前 4 个算出来的，所以可能的 codeword 一共 16 个。你提到的至少差 3 位很有意思，我想了一下，是因为原始的 4 个 bit 都被至少两个圆共享，所以前四位中只要有一个 bit 不一致，就会造成至少两个（3 会 造成 3 个）parity check bit 不一致，从而至少有 3 个不一致。
 5. generator matrix：将圆的表示矩阵化。我能看懂含义，但暂时不太清楚这样做的必要性。（我线性代数学得一般）
-6. syndrome: 正确的 codeword，一个圆里的数加起来一定是偶数（二进制就是 0），即 parity 是 even。Again 我能理解  parity check matrix 的数学，但不太理解矩阵化的必要性。
+6. syndrome: 正确的 codeword，一个圆里的数加起来一定是偶数（二进制就是 0），即 parity 是 even。r 违反 parity check 的方式叫做 syndrome。Again 我能理解  parity check matrix 的数学，但不太理解矩阵化的必要性。
 7. syndrome decoding: 通过翻转 bit 修复syndrome。Again 我不太理解矩阵化的必要性。另外这里有一个我不明白的地方：Maximum likelihood decoder 为什么是 maximum likelihood 的？
 8. 现在明白了，$p_B$ 就是解码出的原始 bit （不包括 parity check bits）不完全与原始值相等（有错误）的概率，$p_b$ 就是单个 bit 出错的平均概率。后者更小，因为只要有一个 bit 出错就会对前者有贡献，而后者关注的是某一个具体的 bit。
 9. BCH codes: 只在图里提了名字
 
 ### 问题
-1.
+
+1. 压缩成了 16 个，正是四个 bit 本来可能的组合数。8:1 的压缩比，我不是太确认你在这里问“丢掉了什么”的意思，确实丢掉了一些不符合 parity check 规则的 bit 组合，但那 3 个 parity check bit 本来就是我们加进来的呀，我们的目标本来就是传递前 4 个 bit，信息并没有丢失。
+
+2. 不能，全 0 syndrome 不代表没有 noise，只是不可能只有1 个 bit 错误的 noise。实际上有很多种组合是 0 syndrome 但包含错误，参见习题 1.7。这道题我答对了，但答对的方式似乎跟作者不太一样，有一些更深层次的东西我没有理解。
+
+3. pb < pB，使用 H(7,4) 编码时，单个 bit 出错的可能性是小于整个编码包含错误（即 4 个 bit 中错至少 1 个）的可能性的。对于 R3 二者相等是因为 R3 的每段编码只传递一个 bit。

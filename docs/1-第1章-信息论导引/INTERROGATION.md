@@ -344,3 +344,176 @@ MacKay 在书页 6 那一页做的**不是证明结论**（结论显然到他自
 1. 把 Ex 1.2 / 1.3 按「结果 + 关键转折 + 与作者的差异」补进 `EXERCISES.md`，重点写清你的「极限思想」是什么
 2. 做 M7 那道一分钟自测（$P(s{=}1)=0.99$、$f=0.1$、$r=001$）
 3. 记住 BSC 四件套：同步、二元、对称、无记忆 —— 你已自己抓出两条
+
+## 单元 C（1.2 节 Hamming code 部分，书页 9-13）
+
+### 主线：你标记的五个「不懂」，答案全在你滑过去的那两页上
+
+`RESTATE.md` 1.3 节里有五处自我标记：
+
+| # | 你的原话 | 在原文哪里 |
+| - | - | - |
+| 5 | generator matrix「不太清楚这样做的必要性」 | **书页 10** 第一段 |
+| 6 | parity check matrix「不太理解矩阵化的必要性」 | **书页 12** 式 (1.29)-(1.32) |
+| 7 | syndrome decoding「不太理解矩阵化的必要性」 | 同上 |
+| 7 | 「Maximum likelihood decoder 为什么是 maximum likelihood 的？」 | **书页 10** 第二段 + **书页 11** 倒数第二段 |
+| 问题 2 | 「有一些更深层次的东西我没有理解」 | **书页 12** 式 (1.32) |
+
+**五个答案集中在书页 10-12，而且都在同一类段落里：MacKay 用灰底方框排的「一般性小节」**（`General view of decoding for linear codes: syndrome decoding`、`Summary of the (7, 4) Hamming code's properties`，以及矩阵那两段）。
+
+对照你的复述：三个圆的图记得**极其准确**（谁在几个圆里、哪三位是校验位、parity 怎么算，一处不差），而这几段一般性陈述在复述里只剩三句「我不理解矩阵化的必要性」。
+
+**这不是理解力问题，是注意力分配问题。** 你在「具体的、画得出来的东西」上停留充分，在「一般性的、只有一句话的陈述」上滑过去了。代价在做题时立刻兑现 —— 下面「遗漏」一节里的每一条，你后来都用枚举法重造了一遍。
+
+### 一、遗漏
+
+#### E1. 书页 9 表 1.14 印着全部 16 个码字 —— 那就是 Ex 1.7 的答案
+
+Table 1.14 把 $2^4 = 16$ 个码字整整齐齐列了出来（$s \to t$ 四列）。你在 Ex 1.7 里对着三个圆分类讨论、痛苦枚举出来的那 16 个向量，**逐字就是这张表**。
+
+复述里你写「codeword: t 的可能值的字典……一共 16 个」，说明你看见了这张表；但四页之后做 1.7 时没把它认出来 —— 因为那里问的是「噪声向量」，你没意识到那是同一个集合（这条已入 `MISTAKES.md`）。
+
+#### E2. 书页 11：「任意两位错 → 译码后必含三个错」
+
+原文最后一段的原话：
+
+> If we use the optimal decoding algorithm, **any two-bit error pattern will lead to a decoded seven-bit vector that contains three errors.**
+
+图 1.15(e)(e′) 画的就是这件事（$r_3$、$r_7$ 被翻，syndrome 110，译码器再翻 $r_2$）。
+
+**这是 Ex 1.6(b) 的第 1、2 步，原文直接给了。** 我在 `EXERCISES.md` 判卷里把「错误图样重量恒为 3」当成要推的东西讲，说清楚：**「恒为 3」是书页 11 白纸黑字，需要自己想的只有「为什么七位均摊」**（那部分在书页 18-19 的解答里，MacKay 用行变换证的）。两句相加就是 $\frac37 p_B$。你两句都没用上，所以只能数。
+
+#### E3. 书页 12：完美码 —— 这是你「8:1 压缩比」那个 8 的真正含义
+
+> **Every possible received vector of length 7 bits is either a codeword, or it's one flip away from a codeword.**
+>
+> Since there are three parity constraints ... there are $2\times2\times2 = 8$ distinct syndromes ... seven non-zero syndromes – one for each of the one-bit error patterns – and the all-zero syndrome.
+
+$$\underbrace{16}_{\text{码字}} \times \underbrace{(1 + 7)}_{\text{每个码字的势力范围}} = 128 = 2^7 \quad\text{—— 不重不漏}$$
+
+七维二元空间被 16 个半径为 1 的球**恰好铺满**，这叫**完美码**（perfect code）。你在问题 1 里算出的 $128/16 = 8$ 就是这个 8，但读成了「压缩比」（见下方 W3）。
+
+#### E4. 书页 10：G 的行是四个基向量 —— 这是「矩阵化的必要性」的正面回答
+
+> The rows of the generator matrix (1.28) can be viewed as **defining four basis vectors lying in a seven-dimensional binary space.** The sixteen codewords are obtained by making **all possible linear combinations** of these vectors.
+
+一句话把「16 个码字」从**一张需要背的表**变成了**一个四维子空间**。你连问三次「矩阵化的必要性」，答案就在 $G$ 那一页的下一段。
+
+具体兑现：Ex 1.6(b) 里「$e = \hat t + t$ 是码字」用的是子空间对加法封闭；Ex 1.7 里「16 = $2^{7-3}$」用的是维数；这两件事在「一张 16 行的表」里都不存在。
+
+#### E5. 书页 12 式 (1.32)：$Hn = z$，且明说解它的算法就叫 maximum-likelihood decoder
+
+> Since the received vector r is given by $r = G^Ts + n$, the syndrome-decoding problem is to find **the most probable noise vector n satisfying the equation $Hn = z$**. (1.32)
+> A decoding algorithm that solves this problem is called a **maximum-likelihood decoder**.
+
+这一段就印在 **Ex 1.4 的正上方**（Ex 1.4 在书页 12）。你做完了紧挨着它的 Ex 1.4，却在两页后的 Ex 1.7 里从头枚举。
+
+#### E6. rate $R = 4/7$ —— 复述通篇没提
+
+书页 13：「But notice that **the Hamming code communicates at a greater rate, $R = 4/7$**.」
+
+这句是整个 1.2 节后半的**唯一目的**。$R_3$ 与 Hamming 的 $p_B$ 都是 $O(f^2)$（书页 13 明说 "This probability scales as $O(f^2)$, as did the probability of error for the repetition code $R_3$"）—— **错误率同阶，rate 从 $1/3$ 提到 $4/7$，这才是 Hamming 码存在的理由**。
+
+你单元 B 押注「传一个 bit 不超过两个 bit」，$4/7$ 是本章第一个逼近你押注的码（$1/R = 1.75 < 2$）。复述里没提 rate，所以也没把这次押注核对接上。
+
+#### E7. 书页 13 图 1.17：约 7% 的译码比特出错，且**错误是相关的**
+
+> About 7% of the decoded bits are in error. Notice that **the errors are correlated: often two or three successive decoded bits are flipped.**
+
+这是 E2 的视觉形态 —— 「一次块错必带三个位错」在图像上就表现为成簇的坏点。$f = 10\%$ 输入、$p_b \approx 7\%$ 输出：**Hamming 码在 $f=0.1$ 时几乎没改善错误率，改善的是 rate**。这个数字很值得记住，它是「$21f^2$ 只在 $f$ 小时才是好消息」的实证。
+
+#### E8. 书页 10 明确列了最优译码器的两个前提
+
+> If we assume that (i) **the channel is a binary symmetric channel** and that (ii) **all source vectors are equiprobable**, then the optimal decoder identifies the source vector $s$ whose encoding $t(s)$ differs from $r$ in the fewest bits.
+
+**与单元 B 的两个假设是同一对**（等先验 + BSC 四件套）。你在单元 B 被拷问后已经把这对假设想透了（见你自己的「反思」第 2、3 条），这里 MacKay 又原样用了一次，复述里没有点出来。
+
+### 二、错误
+
+#### W1. 核心概念 4 的「最小距离 3」论证有洞，而且洞恰好在最紧的那一档
+
+你的论证：
+
+> 原始的 4 个 bit 都被至少两个圆共享，所以前四位中只要有一个 bit 不一致，就会造成至少两个（3 会造成 3 个）parity check bit 不一致，从而至少有 3 个不一致。
+
+这只覆盖了「两个源字差 **1** 位」的情形。差 2、3、4 位时，各位引起的 parity 变化**会互相抵消**，你的下界不成立。
+
+最紧的那个例子就在书页 9 表 1.14 里：$s = 1101 \to t = 1101000$。
+
+- 源比特差 3 位（1、2、4）
+- 校验位 **一位都没差**（000）—— 三个圆的违反全部两两抵消了
+- 总距离恰好 3
+
+按你的理由，这里应该「至少两个 parity 不一致」，实际是 **0 个**。结论（$d_{\min}=3$）对，理由在最关键的一档失效。
+
+**正确路线又是线性性**：码是子空间 $\Rightarrow$ 任意两码字之差仍是码字 $\Rightarrow$ **最小距离 = 最小非零码字的重量**。于是不必考虑 $\binom{16}{2} = 120$ 对，只要扫表 1.14 的 15 个非零码字，最小重量是 3，完。
+
+（重量分布 $\{0{:}1,\ 3{:}7,\ 4{:}7,\ 7{:}1\}$ —— 这正是 Ex 1.6(b) 里那 7 个重-3 码字。**同一张表第三次派上用场**。）
+
+#### W2. 问题 1：「压缩成了 16 个，8:1 的压缩比」—— 方向反了，而且是同一个先入之见第二次现身
+
+encoder 做的是 $4 \to 7$ 的**扩张**：用 7 个比特去承载本来 4 个比特就够的信息。$2^7 = 128$ 个七位串里只有 16 个是码字，这不是压缩比，是**冗余度**；那个 8 的正确含义见 E3（每个码字拥有 $1+7=8$ 个向量）。
+
+你后半句「信息并没有丢失」**是对的** —— 但它回答的是「会不会丢信息」，而不是「这 7 个比特里有多少是新信息」。答案是：**0 个**。三个校验位是前四位的确定函数，不携带任何独立信息；它们买的是**距离**，不是信息量。
+
+**要紧的是这个词第二次出现了。** `MISTAKES.md` 第 1 条记的就是单元 A 把 $s$ 理解成「已压缩到极限的最小表示」。书页 3 把全书前半分成三件并列的事（measure / compress / communicate），第 1 章只做第三件；「压缩」在本书是 Part I 的专名。**同一个错误换了个位置又来了一次，说明它没被清掉，只是被承认了。**
+
+#### W3. 核心概念 8：$p_b$ 是**期望**，不是「某个具体 bit 出错的概率」
+
+你写：
+
+> 后者更小，因为只要有一个 bit 出错就会对前者有贡献，而后者关注的是某一个具体的 bit。
+
+结论 $p_b \le p_B$ 对，但错过了式 (1.34) 的要害。书页 13：
+
+$$p_B = P(\hat s \ne s), \qquad p_b = \frac{1}{K}\sum_{k=1}^{K} P(\hat s_k \ne s_k)$$
+
+右边是 **K 个位各自出错概率的平均**，等价地 $p_b = \frac{1}{K}\,\mathbb{E}[\text{一块里错掉的源比特数}]$ —— **一个期望除以 K**。而 $p_B$ 是「至少错一位」的**概率**。$p_b \le p_B$ 的严格来源是 $\mathbb{E}[\#] \le K \cdot P(\# \ge 1)$，取等当且仅当「一旦出错就全错」。
+
+为什么这个区别要紧：**Ex 1.6(b) 的 $\frac{3}{7}$ 就是这个期望**（每次块错平均错 3 位，摊到 7 位上）。如果 $p_b$ 只是「某个具体 bit 出错的概率」，$p_b = \frac37 p_B$ 这一步根本写不出来 —— 它需要「平均错几位」这个量存在。你在做题时实际用的是期望的读法（数了 21 个图样里每位出现几次），在复述时用的是概率的读法。**两处不一致，说明这个定义还没定型。**
+
+顺带：$R_3$ 处二者相等（`EXERCISES.md` Ex 1.2 判卷）正是「取等条件」的平凡情形 —— $K=1$ 时「至少错一位」和「错的位数」是同一件事。
+
+#### W4. 小处
+
+- **核心概念 1**「显然 N > K」：书页 9 是 "**To add redundancy, we make** N greater than K" —— 这是为了加冗余而**做出的选择**，不是逻辑上的显然。$N=K$ 的块码合法（rate 1，零纠错力）。
+- **核心概念 4**「codeword: t 的可能值的字典」：codeword 指**单个**码字，那本「字典」（全体 16 个）叫 **code**。书页 9 表 1.14 的标题是 "The sixteen codewords $\{t\}$"。
+
+### 三、术语正确性幻觉
+
+#### T1. 「parity check bits（**极性**检查 bit）」—— 译名错了
+
+**parity 是奇偶性，不是极性**（极性 = polarity，指符号 / 方向，是完全不同的对象）。书页 9：
+
+> the parity within each circle is even: ... it is **0 if the sum of those bits is even, and 1 if the sum is odd**
+
+「奇偶校验位」是标准中译。要紧的是：**parity check 的全部内容就是「模 2 求和是否为 0」**，「极性」这个词把这层含义整个抹掉了。
+
+值得注意的是**你在别处自己写对了** —— 核心概念 6：「一个圆里的数加起来一定是偶数（二进制就是 0）」。所以是译名错、理解对。但译名要用一整本书，现在改成本最低。
+
+#### T2. 「maximum likelihood」—— 你问对了问题，但没接上单元 B 已经拿到的答案
+
+你在核心概念 7 问：「Maximum likelihood decoder 为什么是 maximum likelihood 的？」**这是本节唯一一处真正的概念性追问，问得很好。** 原文答案分两处：
+
+- **书页 11**：「any other noise pattern that has the same syndrome must be **less probable** because it involves a **larger number of noise events**」—— 即 $P(n) = f^{|n|}(1-f)^{N-|n|}$ 随 $|n|$ 单调递减（$f<1/2$），所以「最轻」＝「最像」。
+- **书页 12** 式 (1.32) 后：解 $Hn = z$ 中最可能的 $n$ 的算法，**定义上**就叫 maximum-likelihood decoder。
+
+但幻觉在这里：**它凭什么叫「likelihood」而不是「posterior」？** 书页 10 那句前提给了答案 —— "assume ... **all source vectors are equiprobable**"。**先验均匀，后验比才退化成似然比。**
+
+这正是你在单元 B 反思第 2 条里自己纠正过的那件事（「作者求的是后验概率的比值，只是因为先验均匀才退化成似然比」）。**同一个陷阱在单元 C 原样重现，你没认出来。** 判据：以后每见到 "maximum likelihood" 四个字，先找先验假设在哪一句。
+
+### 四、值得肯定
+
+1. **问题 2 完全正确，而且你主动标注了「答对的方式跟作者不太一样，有更深层次的东西我没理解」。** 这个自我标注是本单元最有价值的产出 —— 多数人做对就翻页了。上面整节拷问能成立，是因为你先把这个标记打了出来。
+2. **Ex 1.4 的一行矩阵证明** $HG^T = [P\ I_3][I_4\ P]^T = P + P = 0$ —— 干净、正确，而且是你**唯一一次主动用矩阵**。
+3. **Ex 1.6(b) 与 1.7 的枚举虽笨，但零错误** —— 21 个图样、16 个码字，一个不多一个不少（我都穷举核过）。笨办法做到零错误本身是能力。
+4. **核心概念 4 试图去证「至少差三位」而不是背下来**。虽然有洞（W1），但「看到一个断言就想找理由」的反射比结论重要得多。
+
+### 五、小结：进入单元 D 之前的三件事
+
+1. **回到书页 10-12 重读那三段灰底方框**（`General view of decoding for linear codes`、$G$ 的基向量那段、`Summary of the (7,4) Hamming code's properties`）。不用重读三个圆的部分 —— 那部分你记得比书还清楚。**这次只读一般性陈述。**
+2. **一分钟自测**（不许翻书）：
+   - $2^7 = 128$，码字 16 个，为什么 $128/16 = 8$ 不是巧合？
+   - $p_b$ 和 $p_B$，哪个是期望、哪个是概率？
+   - "maximum likelihood" 名字里那个 likelihood，靠哪条假设才名副其实？
+3. **把「压缩」这个词从第 1 章的词汇表里划掉。** 本章只做 communicate，不做 compress（书页 3）。它已经害你两次了。
