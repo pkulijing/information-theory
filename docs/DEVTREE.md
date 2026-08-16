@@ -26,12 +26,14 @@ graph TD
 
   ROOT["information-theory"]:::epic
   ROOT --> infra["工程基建"]:::epic
+  ROOT --> intro["导引"]:::epic
   ROOT --> p1["第一部分 数据压缩"]:::epic
   ROOT --> ch["依赖变量与信道"]:::epic
   ROOT --> gr["图上的推断"]:::epic
   ROOT --> p4["第四部分 概率与推断"]:::epic
   ROOT --> p5["第五部分 神经网络"]:::epic
   infra --> infra1
+  intro --> intro1
   p1 --> p1a
   p1 --> p1b
   p1 --> p1c
@@ -48,6 +50,11 @@ graph TD
   subgraph infra1["🔄 工具链与仓库骨架"]
     direction TB
     N0["📦 0 · 教材检索工具链"]:::infra
+  end
+
+  subgraph intro1["🔄 导引与问题意识"]
+    direction TB
+    N1["🌱 1 · 第 1 章 信息论导引"]:::genesis
   end
 
   subgraph p1a["🔄 概率与熵基础"]
@@ -101,11 +108,12 @@ graph TD
 
 ## 节点索引
 
-> 最后更新：2026-08-12 | 共 1 轮
+> 最后更新：2026-08-17 | 共 2 轮
 
 | # | 名称 | 类型 | 所属 Epic | 一句话描述 |
 | - | - | - | - | - |
 | 0 | 教材检索工具链 | 📦 工程 | 工具链与仓库骨架 | 把 book.pdf 切成按章可检索的文本，建立页码映射与 418 道习题的结构化索引 |
+| 1 | 第 1 章 信息论导引 | 🌱 初建 | 导引与问题意识 | 四单元走完六步精读第 1 章，产出复述 / 拷问 / 11 道习题判卷与 12 条错题，并从实践里长出三条读书流程规则 |
 
 ## 章节分档
 
@@ -193,6 +201,13 @@ Ch 11（Error-Correcting Codes and Real Channels，剑桥课收但通信工程�
 
 - 状态：进行中
 - 轮次：0
+
+### 导引
+
+#### 导引与问题意识
+
+- 状态：进行中
+- 轮次：1
 
 ### 第一部分 数据压缩
 

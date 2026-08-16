@@ -133,3 +133,125 @@ $$
 2. 不能，全 0 syndrome 不代表没有 noise，只是不可能只有1 个 bit 错误的 noise。实际上有很多种组合是 0 syndrome 但包含错误，参见习题 1.7。这道题我答对了，但答对的方式似乎跟作者不太一样，有一些更深层次的东西我没有理解。
 
 3. pb < pB，使用 H(7,4) 编码时，单个 bit 出错的可能性是小于整个编码包含错误（即 4 个 bit 中错至少 1 个）的可能性的。对于 R3 二者相等是因为 R3 的每段编码只传递一个 bit。
+
+## 1.4 总结
+
+### 习题梳理与复盘
+
+这部分是我在做完 1.10/11/12 三道题后才写的。先 好好写点 Latex，推一下这些我终于搞清楚的数学：
+
+Eq 1.25 引入的 **Linear Code** 的概念
+
+$$
+\mathbf{t}_{[N,1]} = \mathbf{G}^{\mathsf{T}}_{[N,K]}\mathbf{s}_{[K,1]}
+$$
+
+是普适的，不只对 Hamming Code 成立。我们把 $\mathbf{G}^{\mathsf{T}}$ 写成组合模式
+
+$$
+\mathbf{G}^{\mathsf{T}}_{[N,K]} = \begin{bmatrix}
+\mathbf{I}_{[K,K]}  \\
+\mathbf{P}_{[N-K, K]}
+\end{bmatrix}
+$$
+
+对应的 **parity check matrix**
+
+$$
+\mathbf{H}_{[N-K, N]} = \begin{bmatrix}
+\mathbf{P}_{[N-K, K]} & \mathbf{I}_{[N-K, N-K]}
+\end{bmatrix}
+$$
+
+相应 **syndrome vertor**
+
+$$
+\mathbf{z}_{[N-K,1]} = \mathbf{H}_{[N-K, N]}\mathbf{r}_{[N,1]} = \mathbf{H}_{[N-K, N]}\left(\mathbf{t}_{[N,1]} + \mathbf{n}_{[N,1]})\right)
+$$
+
+与 Ex 1.4一样，我们可以得出
+
+$$
+\begin{aligned}
+\mathbf{H}_{[N-K,N]}\mathbf{t}_{[N,1]} &= \mathbf{H}_{[N-K,N]}\mathbf{G}^{\mathsf{T}}_{[N,K]}\mathbf{s}_{[K,1]} \\
+&= \begin{bmatrix}
+\mathbf{P}_{[N-K, K]} & \mathbf{I}_{[N-K, N-K]}
+\end{bmatrix}
+
+\begin{bmatrix}
+\mathbf{I}_{[K,K]}  \\
+\mathbf{P}_{[N-K, K]}
+\end{bmatrix}
+
+\mathbf{s}_{[K,1]} \\
+
+&= (\mathbf{P} + \mathbf{P})_{{[N-K, K]}}\mathbf{s}_{[K,1]} \\
+&= \mathbf{0}_{[N-K,1]}
+\end{aligned}
+$$
+
+因此得到
+
+$$
+\mathbf{z}_{[N-K,1]} = \mathbf{H}_{[N-K,N]}\mathbf{n}_{[N,1]}
+$$
+
+以上所有结论都是对于任意 Linear Code 成立，不局限于 Hamming Code. 
+
+线性码的定义决定了任意两个码字之和一定也是码字，因为
+
+$$
+\mathbf{t}_1=\mathbf{G}^{\mathsf{T}}\mathbf{s}_1,\mathbf{t}_2=\mathbf{G}^{\mathsf{T}}\mathbf{s}_2\Rightarrow \left(\mathbf{t}_1+\mathbf{t}_2\right) = \mathbf{G}^{\mathsf{T}}\left(\mathbf{s}_1+\mathbf{s}_2\right)
+$$
+
+因此线性码 $(N,K)$ 的所有码字构成 $(0,1)^N$ 空间的一个**子空间**. 子空间的元素与 $(0,1)^K$ 的元素一一对应。子空间中任意两个元素的**距离**也是该子空间的成员，因此任意两个码字之间的最小距离等于非 0 码字的最小重量：
+
+$$
+\left|\mathbf{t}_1-\mathbf{t}_2\right|_{\min} = \min_{\mathbf{t}\neq\mathbf{0}}\left|\mathbf{t}\right|
+$$
+
+对于任意编码（不局限于线性码），只要满足 
+
+$$\left|\mathbf{t}_1-\mathbf{t}_2\right|_{\min}\geq 2w+1$$
+
+就能得出结论，$w$位及以下的错误都能被这一编码纠正，因为$(0,1)^N$中以两个码字为中心、半径为$w$的球互不相交，任何包含$w$位及以下的错误的$r$都能被正确归并到码子上。
+
+对于线性码，上述规律简化为 
+$$\min_{\mathbf{t}\neq \mathbf{0}}\left|\mathbf{t}\right| >= 2w+1$$
+
+对于 Hamming Code (7,4)，$\min_{\mathbf{t}\neq \mathbf{0}}\left|\mathbf{t}\right|=3$，因此 1 位的noise一定可以被纠正。推而广之，Hamming Code 的要求就是能纠正 1 位的noise，我们回到 $z$ 与 $n$ 的关系
+
+$$
+\mathbf{z}_{[N-K,1]} = \mathbf{H}_{[N-K,N]}\mathbf{n}_{[N,1]}
+$$
+
+对于每个1位的noise
+$$
+\mathbf{n}^{(i)}_{[N,1]}=\begin{bmatrix}
+\underbrace{\begin{matrix}0 & \cdots & 0\end{matrix}}_{i个} & 1 & 
+\underbrace{\begin{matrix}0 & \cdots & 0\end{matrix}}_{N-i-1个}
+\end{bmatrix}^{\mathsf{T}}, i=\{0,1,\cdots,N-1\}
+$$
+相应的 syndrome $\mathbf{z}$ 就是 $\mathbf{H}$ 的第 $i$ 列，这些 $\mathbf{z}$ 必须非 0 且互不相等，则 $N$ 和 $K$ 必须满足
+
+$$N \leq \text{Count}\lbrack(0,1)^{N-K}\rbrack-1=2^{N-K}-1$$
+
+令 $N-K=M$，我们就得到了 Hamming Code: 
+$$H_M=\left(2^M-1,2^M-1-M\right)$$
+如 $H_3=(7,4)$, $H_6 = (63, 57)$.
+
+### 问题
+
+最后再来总结原书 1.3 直接给出的结论（后续章节证明）
+
+$$
+C(f) = 1-H_2(f) = 1 - \left[ f\log_2\frac{1}{f} + (1-f)\log_2\frac{1}{1-f} \right]
+$$
+
+对于 $f=0.1$，作者给出 $C\approx 0.53$.
+
+1. 毫无疑问，$C$ 是 channel 的性质，对于 binary symmetric channel，它由 $f$ 唯一确定。
+2. 被推翻了：对于 $f=0.1$，我们理论上可以在比 0.53 稍小（无限小）的 Rate 下达到任意小的 error
+3. 可行，极限值是 1/0.53 < 2.
+
+信息论给出了 Rate 的上限 / 天花板，但（令人振奋地）指出 error (p_B) 可以是无限小的。
