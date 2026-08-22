@@ -48,33 +48,68 @@ def _toc_html(col_id: str, headings) -> str:
     return f'<nav class="toc" id="{col_id}">{"".join(items)}</nav>' if items else ""
 
 
-def _tag_units(body_html: str, headings) -> str:
-    """给带单元号的标题挂 data-unit，供跨栏联动定位。"""
+def _tag_units(body_html: str, headings, extra: dict[str, str] | None = None) -> str:
+    """给带单元号的标题挂 data-unit，供跨栏联动定位。
+
+    `extra` 是按序对齐算出来的 anchor → 单元号，见 `_align_units_by_order`。
+    """
+    extra = extra or {}
     for h in headings:
-        if not h.unit:
+        unit = h.unit or extra.get(h.anchor)
+        if not unit:
             continue
         needle = f'id="{h.anchor}"'
-        body_html = body_html.replace(needle, f'{needle} data-unit="{h.unit}"', 1)
+        body_html = body_html.replace(needle, f'{needle} data-unit="{unit}"', 1)
     return body_html
+
+
+def _align_units_by_order(headings, units: list[str]) -> dict[str, str]:
+    """把不带「单元 X」字样的一栏，按**顺序**对齐到各单元。
+
+    `RESTATE.md` 的小节写作「1.1 / 1.2 / 1.3 / 1.4」，那是**第几个单元**的编号，
+    不是书的节号 —— 第 1 章里人类写的「1.3 编码举例：Hamming Code」对应的其实是
+    书的 1.2 节。所以能对齐的是次序，不是标题里的数字。
+
+    这不是猜：项目 `CLAUDE.md` 把它写成了规则 ——「`RESTATE.md` 各节的『问题』段
+    回答的，就是 `PREVIEW.md` 里对应单元『读完该能回答的 N 个问题』，按序号一一
+    对应」。
+
+    **只在顶层小节数与单元数相等时才对齐**：数量不等说明人类的组织方式偏离了单元
+    切分，此时任何对齐都会把人送到错误的位置，宁可不跳。
+    """
+    if not units:
+        return {}
+    top = [h for h in headings if h.level == 2]
+    if len(top) != len(units):
+        return {}
+    return {h.anchor: u for h, u in zip(top, units, strict=True)}
 
 
 def build_chapter(ch: Chapter) -> tuple[str, list[MathError]]:
     errors: list[MathError] = []
-    units: set[str] = set()
     columns, switches = [], []
     # 整页共享一份 anchor 去重表：所有栏的 HTML 最终拼进同一个 DOM，而目录跳转走
     # getElementById（只返回第一个匹配）。每份文件各自去重的话，两份记录里各有一
     # 个「小结」就会让拷问栏的目录静默跳到预览栏去。
     seen: dict[str, int] = {}
 
+    # 先把所有主栏渲染完，才能知道全章有哪几个单元 —— 按序对齐要拿单元总数当依据。
+    rendered = {col.key: render(col.text, seen) for col in ch.columns if col.exists}
+    for r in rendered.values():
+        errors.extend(r.math_errors)
+    units = sorted({h.unit for r in rendered.values() for h in r.headings if h.unit})
+    aligned = {
+        key: _align_units_by_order(r.headings, units)
+        for key, r in rendered.items()
+        if not any(h.unit for h in r.headings)
+    }
+
     for col in ch.columns:
         hue = COLUMN_HUES[col.key]
         toc_id = f"toc-{col.key}"
         if col.exists:
-            r = render(col.text, seen)
-            errors.extend(r.math_errors)
-            units |= {h.unit for h in r.headings if h.unit}
-            body = _tag_units(r.html, r.headings)
+            r = rendered[col.key]
+            body = _tag_units(r.html, r.headings, aligned.get(col.key))
             toc = _toc_html(toc_id, r.headings)
             toc_btn = f'<button class="toc-btn" data-toc="{toc_id}">目录 ▾</button>' if toc else ""
             base = f"{len(col.text)} 字"
@@ -129,7 +164,7 @@ def build_chapter(ch: Chapter) -> tuple[str, list[MathError]]:
     if units:
         btns = "".join(
             f'<button class="chip unit" data-unit="{u}" aria-pressed="false">{u}</button>'
-            for u in sorted(units)
+            for u in units
         )
         unitbar = f'<div id="units"><b>单元</b>{btns}</div>'
 

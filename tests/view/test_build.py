@@ -12,6 +12,17 @@ import pytest
 from itila.view.build import build_chapter, find_chapter_dir
 from itila.view.chapter import ChapterNotFound, discover
 
+
+def _section(html: str, key: str) -> str:
+    """圈出某一栏的 <section>。
+
+    不能用 `split(f'data-key="{key}"')` —— 顶栏的开关按钮用的是同一个 data-key，
+    且排在栏之前，split 会先命中按钮，取到的其实是相邻那一栏的内容。
+    """
+    m = re.search(rf'<section class="col" data-key="{key}".*?</section>', html, re.S)
+    return m.group(0) if m else ""
+
+
 PREVIEW = """# 第 9 章 预览
 
 ## 单元 A 预览（9.1 节）
@@ -136,3 +147,66 @@ class TestAnchorUniqueness:
         html, _ = build_chapter(discover(d))
         ids = re.findall(r'id="([^"]*)"', html)
         assert len(ids) == len(set(ids)), f"重复 id：{[i for i in ids if ids.count(i) > 1]}"
+
+
+class TestUnitAlignmentByOrder:
+    """闭卷复述不带「单元 X」字样，但它的小节与预览的单元是按序一一对应的。
+
+    项目 CLAUDE.md 把这条写成了规则：「RESTATE.md 各节的『问题』段回答的，就是
+    PREVIEW.md 里对应单元『读完该能回答的 N 个问题』，按序号一一对应」。所以按序
+    对齐不是猜测，是照规则办 —— 人类用的「1.1 / 1.2」是**第几个单元**的编号，
+    不是书的节号（他的「1.3 Hamming」对应的是书的 1.2 节）。
+    """
+
+    def _mk(self, tmp_path, preview_units, restate_sections):
+        d = tmp_path / "9-第9章-测试章"
+        d.mkdir(exist_ok=True)
+        (d / "PREVIEW.md").write_text(
+            "# 预览\n\n" + "".join(f"## 单元 {u} 预览\n\n正文\n\n" for u in preview_units),
+            encoding="utf-8",
+        )
+        (d / "RESTATE.md").write_text(
+            "# 复述\n\n" + "".join(f"## {s}\n\n正文\n\n" for s in restate_sections),
+            encoding="utf-8",
+        )
+        return discover(d)
+
+    def test_小节数与单元数相等时按序对齐(self, tmp_path):
+        ch = self._mk(tmp_path, "ABCD", ["1.1 问题陈述", "1.2 重复码", "1.3 汉明码", "1.4 总结"])
+        html, _ = build_chapter(ch)
+        restate = _section(html, "RESTATE")
+        assert re.findall(r'data-unit="([A-Z])"', restate) == ["A", "B", "C", "D"]
+
+    def test_对齐的是顺序而非标题里的数字(self, tmp_path):
+        """人类的「1.3」对应单元 C（第三个），不是书的 1.3 节。"""
+        ch = self._mk(tmp_path, "ABCD", ["甲", "乙", "丙", "丁"])
+        html, _ = build_chapter(ch)
+        restate = _section(html, "RESTATE")
+        assert re.findall(r'data-unit="([A-Z])"', restate) == ["A", "B", "C", "D"]
+
+    def test_数量不等时不对齐(self, tmp_path):
+        """人类的组织方式偏离了单元切分，此时硬对齐会跳错位置，宁可不跳。"""
+        ch = self._mk(tmp_path, "ABCD", ["总论", "细节"])
+        html, _ = build_chapter(ch)
+        restate = _section(html, "RESTATE")
+        assert "data-unit=" not in restate
+
+    def test_自带单元标记的栏不受按序对齐干扰(self, tmp_path):
+        ch = self._mk(tmp_path, "ABCD", ["1.1", "1.2", "1.3", "1.4"])
+        html, _ = build_chapter(ch)
+        preview = _section(html, "PREVIEW")
+        assert re.findall(r'data-unit="([A-Z])"', preview) == ["A", "B", "C", "D"]
+
+    def test_只按顶层小节对齐不数三级标题(self, tmp_path):
+        d = tmp_path / "9-第9章-测试章"
+        d.mkdir()
+        (d / "PREVIEW.md").write_text(
+            "# 预览\n\n## 单元 A 预览\n\n## 单元 B 预览\n", encoding="utf-8"
+        )
+        (d / "RESTATE.md").write_text(
+            "# 复述\n\n## 甲\n\n### 核心概念\n\n### 问题\n\n## 乙\n\n### 核心概念\n",
+            encoding="utf-8",
+        )
+        html, _ = build_chapter(discover(d))
+        restate = _section(html, "RESTATE")
+        assert re.findall(r'data-unit="([A-Z])"', restate) == ["A", "B"]

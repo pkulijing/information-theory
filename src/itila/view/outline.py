@@ -1,8 +1,12 @@
 """标题锚点与「单元」标记的提取。
 
-跨栏联动全靠这里的 `extract_unit`：`PREVIEW.md` 与 `INTERROGATION.md` 都按
-「单元 A/B/C/D」切节，而 `RESTATE.md` 按书的节号切（人类自己组织的结构）。
-两套结构不对齐是本仓库的既定事实，视图只能把**能对齐的那部分**连起来。
+跨栏联动的起点：`PREVIEW.md` 与 `INTERROGATION.md` 的小节标题里带「单元 A/B/C/D」
+字样，由 `extract_unit` 直接取出。
+
+`RESTATE.md` 不带这个字样 —— 它写作「1.1 / 1.2 / 1.3 / 1.4」，那是**第几个单元**
+的编号而非书的节号（第 1 章里「1.3 编码举例：Hamming Code」对应的其实是书的
+1.2 节）。它由 `build._align_units_by_order` 按**次序**对齐，依据是项目 `CLAUDE.md`
+规定的配对关系，不是猜。
 """
 
 import re

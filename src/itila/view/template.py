@@ -277,9 +277,11 @@ function flushPending(col){
 });
 
 /* ── 单元联动 ──
-   只在标了「单元 X」的栏之间生效。RESTATE 按书的节号切、EXERCISES 按题号切，
-   两者与单元号没有可靠的自动映射（人类的 1.3 ≠ 书的 1.3），硬猜会跳错位置，
-   所以宁可不跳。 */
+   预览与拷问自带「单元 X」标记；闭卷复述不带，但它的小节与单元按序一一对应
+   （项目 CLAUDE.md 规定的配对关系），由 build.py 的 _align_units_by_order 在
+   生成时挂上 data-unit。习题栏例外：它按题号切，而单元与题号是多对多的
+   —— 单元 C 与 D 都回顾 Ex 1.2，单元 D 还提到一道没做的题 —— 没有可靠映射，
+   故不跳，并在栏头明说。 */
 [].forEach.call(document.querySelectorAll('.chip.unit'), function(chip){
   chip.onclick=function(){
     var u=chip.dataset.unit, on=chip.getAttribute('aria-pressed')==='true';
@@ -295,7 +297,7 @@ function flushPending(col){
         if(c.hidden) return;
         scrollTo_(c, t);
       }else if(c.querySelectorAll('[data-unit]').length===0 && badge){
-        badge.textContent='不按单元切分';   /* 复述按节号、习题按题号，硬猜映射会跳错位置 */
+        badge.textContent='按题号切分';   /* 单元与题号多对多，硬猜映射会跳错位置 */
       }
     });
   };

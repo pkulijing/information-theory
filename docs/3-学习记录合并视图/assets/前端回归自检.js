@@ -137,8 +137,8 @@
     const without = cols.filter((c) => c.querySelectorAll("[data-unit]").length === 0);
     check("带单元标记的栏已滚动", withUnit.every((c) => c.querySelector(".body").scrollTop > 0));
     check(
-      "不带单元标记的栏显式说明而非假装联动",
-      without.every((c) => c.querySelector(".n").textContent === "不按单元切分"),
+      "习题栏显式说明按题号切分而非假装联动",
+      without.every((c) => c.querySelector(".n").textContent === "按题号切分"),
     );
     unitChip.click();
   }
