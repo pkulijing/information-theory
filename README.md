@@ -45,6 +45,30 @@ uv run python -m itila.corpus.query page 13        # 按书页码取原文
 [`src/itila/corpus/`](src/itila/corpus/)，方案与实证过程见
 [docs/0-教材检索工具链/](docs/0-教材检索工具链/)。
 
+## 合并视图（复习时用）
+
+一章的学习记录拆成四份文件（预览 / 复述 / 拷问 / 习题），**这个拆分是刻意的** ——
+`RESTATE.md` 是全仓唯一 AI 禁写的文件，门禁靠「一个文件一种所有权」立着；快照类
+（预览 / 复述，不修订）与开卷类（拷问 / 习题，可反复改）也不能混进同一个文件。
+
+但复习时要对照着看，来回切文件很痛苦。所以另生成一个**只读视图**：
+
+```bash
+uv run python -m itila.view.build 1     # → build/view/ch1.html，浏览器打开
+uv run python -m itila.view.build --all
+```
+
+四栏并排、各自独立滚动，公式已在生成时转成 MathML（零 JS、离线可开）。三个为这套
+流程定制的功能：
+
+- **跨栏搜索** —— 四份文件同时命中、各自定位并计数（通用编辑器给不了这个）；关掉的栏也搜，跳转时自动展开
+- **单元联动** —— 点顶栏的 A/B/C/D，按单元切分的栏同步跳转。`RESTATE.md` 按书节号切、`EXERCISES.md` 按题号切，与单元号没有可靠映射（人类的 1.3 ≠ 书的 1.3），故明确标注「不按单元切分」而不硬猜
+- **附录栏** —— PROMPT / PLAN / SUMMARY / NOTES 默认折起，需要时调出
+
+产物落 `build/`（已 gitignore）。**真源永远是 `docs/` 下的 markdown**，视图读完即弃。
+设计取舍与被否掉的两个方案（合并源文件 / 改用 Jupyter）见
+[docs/3-学习记录合并视图/](docs/3-学习记录合并视图/)。
+
 ## 教材获取
 
 `book.pdf` 不入 git（11MB 二进制）。作者 David MacKay 生前将全书免费开放下载：

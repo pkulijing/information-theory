@@ -7,7 +7,13 @@ authors = [
     { name = "pkuyplijing", email = "pkuyplijing@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+# corpus 模块保持零依赖（只用标准库 + poppler 子进程），下面三个只有 view 模块用：
+# markdown 渲染、$…$ 的 inline rule、LaTeX→MathML。
+dependencies = [
+    "markdown-it-py>=4.0",
+    "mdit-py-plugins>=0.6",
+    "latex2mathml>=3.81",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.6,<0.12.0"]
