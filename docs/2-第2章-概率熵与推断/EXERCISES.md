@@ -754,6 +754,23 @@ $P(r_{\rm tot}>6)=0.6698$（三分之二的**乘客**坐在这些车上）。两
 
 这两个太简单了，我直接写在书上了，没有进一步写的必要，不要 push 了。
 
+### 判卷（2026-08-24）
+
+**两题的答案都是 $1/3$，人类口头确认与书上写的一致。**
+
+$$P(A\mid\text{黑})=\frac{\frac12\cdot\frac13}{\frac12\cdot\frac13+\frac12\cdot\frac23}=\frac13
+\qquad
+P(A\mid\text{黑})=\frac{\frac12\cdot\frac15}{\frac12\cdot\frac15+\frac12\cdot\frac25}=\frac13$$
+
+两个坛子问题的内容天差地别 —— 3 个球 vs 500 个球、两种颜色 vs 九种颜色 ——
+答案却一模一样。**书页 32 紧接着的追问就是冲这个来的**：
+*"What do you notice about your solutions? Does each answer depend on the detailed
+contents of each urn?"* 答案是不依赖：其余颜色一概不进似然，
+只有「抽到黑球」这个**实际发生了的结果**的概率参与推断。这就是似然原理。
+
+已钉进 `tests/inference/test_discrete_hypotheses.py::TestLikelihoodPrinciple`，
+连同一条「似然乘任意与假设无关的常数，后验一个字不变」的断言。
+
 ## Ex 2.17 `[2]` 🐭 —— $p$ 与 $a=\ln(p/q)$ 的关系（书页 36，解答 p.41）
 
 从右往左算吧

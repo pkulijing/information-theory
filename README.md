@@ -81,14 +81,23 @@ uv run python -m itila.view.build --all
 
 ```
 .
-├── src/itila/          # 书中算法的自实现
+├── src/itila/
+│   ├── corpus/         # 教材检索工具链（见上）
+│   ├── view/           # 学习记录合并视图（见上）
+│   ├── entropy/        # 第 2 章 2.4-2.7：h(x) / H(X) / 可分解性 / KL / Jensen
+│   └── inference/      # 第 2 章 2.3：贝叶斯推断、beta 积分、Laplace 继承规则
 ├── tests/              # 对应单测
 ├── docs/
 │   ├── DEVTREE.md      # 章节分档与进度
-│   └── N-第N章-中文标题/   # 每章一轮：PROMPT / PLAN / RESTATE / INTERROGATION / SUMMARY
+│   └── N-第N章-中文标题/   # 每章一轮，PROMPT / PLAN / PREVIEW / RESTATE /
+│                       #   INTERROGATION / EXERCISES / REVIEW / SUMMARY
 ├── MISTAKES.md         # 全局错题本
 └── configs/
 ```
+
+`corpus` 与 `view` 是为这套流程造的工具，`entropy` / `inference` 则是**书里算法的自实现**
+（第 5 步产物）—— 它们的存在意义不是被调用，是**把手算结论变成可执行的验算**：
+测试期望值只来自书上印出的数与人类手算的结果，跑出来不一致的那一刻才是学习信号。
 
 ## 环境
 
