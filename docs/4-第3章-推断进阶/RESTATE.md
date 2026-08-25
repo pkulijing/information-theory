@@ -25,7 +25,7 @@
 
 - $Z(\lambda)$: 因为只能做 1-20cm的测量，所以将 $x$ 的范围限制在 1-20cm，而不是理论上的 $\mathbb{R}^+$ 。这样就需要加一个与 $\lambda$ 有关的归一化因子，得到 $P(x\mid\lambda) = \frac{1}{\lambda Z(\lambda)}\exp(-\frac{x}{\lambda}), 1\leq x\leq 20$。其值是原始指数概率密度函数在 1-20 区间的定积分。
 - 后验概率中与 $\lambda$ 有关的部分
-    - 概率密度可以直接相乘，因为分子的似然函数和分母的边缘概率中都有 $(d\lambda)^N$，可以认为约掉了
+    - 概率密度可以直接相乘，因为分子的似然函数和分母的边缘概率中都有 $(dx)^N$，可以认为约掉了
     - 边缘概率可以不用考虑，只剩下与 $\lambda$ 有关的部分。 重要的通常不是后验概率的值，而是不同后验概率之比，只要能求出最优的 $\lambda$ 即可。
 $$P(\lambda\mid\{x\}) = \frac{P(\{x\}\mid\lambda)P(\lambda)}{P(\{x\})}\propto\frac{P[\lambda)}{[\lambda Z(\lambda)]^N}\exp\left(-\frac{1}{\lambda}\sum_{i=1}^Nx_i\right)$$
 - 3.3 的曲面是将 $P(x\mid\lambda)$ 视作（或者说它本来就是）$x,\lambda$ 的二元函数的图像。对于固定的 $\lambda$，它是 $x$ 的简单指数函数；对于固定的 $x$ 稍微复杂，因为对 $\lambda$ 的函数比较复杂，存在一个峰值
