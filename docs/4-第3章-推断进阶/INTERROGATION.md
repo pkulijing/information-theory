@@ -207,7 +207,21 @@ $$\underbrace{\frac{P(S\mid D)}{P(\bar S\mid D)}}_{\text{后验几率}}=\underbr
 
 $$P(S\mid D)<P(S)\iff \text{后验几率}<\text{先验几率}\iff \text{似然比}<1$$
 
-**三者是同一句话。** 你算的 $P(A\mid R)-P=\frac{P(P-1)}{6-P}<0$ 与作者的 $\frac{1}{2p_O}=0.83<1$，不是「我的野路子 vs 作者的正路」，是同一个判据的两种写法。这也是书页 55 那段话的结构：*"The prior in this problem is the prior probability ratio between the propositions $S$ and $\bar S$… Our task here is just to evaluate the contribution made by the data $D$, that is, the likelihood ratio"* —— 先验几率 × 似然比，作者把它拆成两半，正是因为它们本来就是相乘的两个因子。
+**三者是同一句话。** 你算的 $P(A\mid R)-P=\frac{P(P-1)}{6-P}<0$ 与作者的 $\frac{1}{2p_O}=0.83<1$，不是「我的野路子 vs 作者的正路」，是同一个判据的两种写法。
+
+**$\bar S$ 一直在你的式子里**：你分母的第二项 $P(R\mid\bar A)(1-P(A))=2p_Op_{AB}(1-P)$ 就是它，两边用的是同样两个似然。几率形式不需要额外信息，只因为 $P(\bar S)=1-P(S)$ —— 几率是概率的单调重写，没有引入新东西。
+
+**直接从你化简到的式子里把 $0.83$ 抠出来**：$P(A\mid R)=\frac{P}{1.2-0.2P}$，于是 $1-P(A\mid R)=\frac{1.2(1-P)}{1.2-0.2P}$，两者相除
+
+$$\frac{P(A\mid R)}{1-P(A\mid R)}=\frac{P}{1.2(1-P)}=\underbrace{\frac{1}{1.2}}_{=\,1/(2p_O)\,=\,0.8333}\times\underbrace{\frac{P}{1-P}}_{\text{先验几率}}$$
+
+那个 $0.8333$ 是**与 $P$ 无关的常数因子**。数值验证（你的后验几率 ÷ 先验几率）：
+
+| 先验 $P$ | 0.01 | 0.1 | 0.3 | 0.5 | 0.8 | 0.99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 比值 | 0.8333 | 0.8333 | 0.8333 | 0.8333 | 0.8333 | 0.8333 |
+
+**顺带一个适用条件**：「后验 < 先验」能翻成一个与先验无关的判据，靠的是**只有两个假设**。一般地 $P(S\mid D)>P(S)\iff P(D\mid S)>P(D)=\sum_i P(D\mid S_i)P(S_i)$，即「该假设的似然 > 所有假设似然的先验加权平均」；两个假设时 $P(S)$ 恰好约干净、退化成 $P(D\mid S)>P(D\mid\bar S)$，**三个以上就约不掉**，判据会依赖其它假设的先验。你那句「对任意 $P$ 成立」不是运气，是二元情形的结构性事实 —— 但换成 Ex 3.1/3.2 那种三个骰子的场景就不再 prior-free 了。这也是书页 55 那段话的结构：*"The prior in this problem is the prior probability ratio between the propositions $S$ and $\bar S$… Our task here is just to evaluate the contribution made by the data $D$, that is, the likelihood ratio"* —— 先验几率 × 似然比，作者把它拆成两半，正是因为它们本来就是相乘的两个因子。
 
 **代价是实打实的**：你据此准备把一个**正确、而且更强**的做法丢掉。更强在哪：似然比 $<1$ 只说「数据不利」，你那一版直接给出「对**任意**先验 $P\in(0,1)$，后验都严格小于先验」。判卷时说过一次，这里再落一次盘。
 
