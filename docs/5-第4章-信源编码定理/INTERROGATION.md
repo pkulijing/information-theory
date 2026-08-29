@@ -80,3 +80,106 @@ Q4 答的是「每个五字母词概率相等 + 首字母 a-z 概率不同」。
 复述本身没有可指认的错误。Ex 4.1 的判卷里有一条实打实的：**作者的五个小问里凡是问「多少 bit」的
 （(b)、(c) 后半、(d)、(e)）都没算**，而那是这五问的全部用意。已记入
 [`MISTAKES.md`](../../MISTAKES.md) 第 4 章。
+
+
+---
+
+## 单元 B（§4.3 + §4.4 + §4.6，书页 74-81、83-84）
+
+### 结论：2 条，都在「条件」与「半程」上，不在理解上
+
+关键概念七条逐条核过原文，**全部准确**，其中定理陈述带对了量词。六个问题里 1、3、4、5 干净，
+2 与 6 各缺一环。遗漏栏为空。
+
+### 先认一条：Q4 的「两点区别」是我出错了
+
+你写「第二个区别我不知道是什么意思」—— **不是你漏了，是那一点被我自己在 Q6 的题面里预先说掉了。**
+
+我出 Q4 时想的两点是：① 典型集不含最可能的元素（书页 80 那个括号）；
+② $S_\delta$ 才是分块压缩的最优子集、典型集不是（书页 84）。而 Q6 的题面第一句写的正是
+「分块压缩的最优子集按定义就是 $S_\delta$，不是典型集」—— ② 已经在那里交给你了，
+你当然不会再把它当成 Q4 的答案。
+
+**所以 Q4 事实上只有一点可答，而你答出来了。** 加上「建立在哪个量上」也答对（见下），
+**这一问满分。**
+
+这是本章第二次出题失误（第一次是单元 A 的 Q6 第二问）。两次都是同一个动作：
+**把答案写进了另一处的题面或正文**。这正是 issue #4 记的那个病，只是它记的是「正文段泄露问题段」，
+而这两次是**问题段之间互相泄露**。收尾时把这个新形态补进那条 issue。
+
+### B1 `[适用条件]` Q2 漏掉了作者用括号补的那个条件，导致断言有反例
+
+你的答案：
+
+> $H_{\delta}(X)\leq H_0(X)$，当且仅当 $\delta=0$ 时等号成立
+
+不等式对。**取等条件不对** —— 书页 75 原文把条件写在括号里：
+
+> "Note that $H_0(X)$ is the special case of $H_\delta(X)$ with $\delta = 0$ **(if $P(x)>0$ for all $x\in\mathcal{A}_X$)**."
+
+**反例**：取 $\mathcal{A}_X=\{a,b,c\}$、$P_X=\{0.5,\,0.5,\,0\}$。
+
+- $H_0(X)=\log_2|\mathcal{A}_X|=\log_2 3\approx1.585$
+- $S_{\delta=0}$ 是最小的满足 $P(x\in S)\ge1$ 的子集 $=\{a,b\}$，于是 $H_{\delta=0}(X)=\log_2 2=1$
+
+$\delta=0$，但 $1\ne1.585$，**不取等**。零概率的 $c$ 计进了 $|\mathcal{A}_X|$，却进不了 $S_0$。
+
+**为什么这条值得单列**：Q2 问的就是「在什么条件下这个关系成立」，而你答的是「什么时候取等」——
+这两问不是一回事。$H_0$ 与 $H_\delta$ 是**两套不同的计数口径**：前者数字母表，后者数子集。
+它们只在字母表里没有死元素时对得上。
+
+### B2 `[半程]` Q6 答到了「典型集可数」，但没答「数它是为了数谁」
+
+你的答案：
+
+> 因为典型级的元素数量可以估算：$2^{NH}$
+
+对，但停在半路。**问题是「引入典型集是为了什么」，答「因为它能数」还差一环** —— 数它自己有什么用？
+书页 84 的链条是三环：
+
+> "The answer is, **we can count the typical set**. We know that all its elements have 'almost identical'
+> probability ($2^{-NH}$), and we know the whole set has probability almost 1, so the typical set must have
+> roughly $2^{NH}$ elements. Without the help of the typical set (**which is very similar to $S_\delta$**)
+> **it would have been hard to count how many elements there are in $S_\delta$**."
+
+① 典型集可数 → ② 它与 $S_\delta$ 很相似 → ③ 所以 $S_\delta$ 也数得清。你给了 ①，缺 ② 与 ③。
+
+**② 是最容易被自己的 Q4 答案挡掉的一环**：你在 Q4 里强调的是两者的**区别**（$S_\delta$ 含最可能元素、
+典型集不含），而书页 84 强调的是两者**很相似**。这两句话都对，但只记住前一句，
+就看不出「绕道典型集」为什么划算 —— 绕道的全部理由正是它跟目标很像、又比目标好数。
+
+### 遗漏：本单元为空
+
+按门槛查过，唯一的候选是 §4.6 那句收口（书页 83：*"regardless of our specific allowance for error,
+the number of bits per symbol needed to specify $x$ is $H$ bits; no more and no less"*）没进复述。
+挡下的理由：**你在「关键概念」里陈述 Theorem 4.1 时把量词带全了**（「对于任意 $0<\delta<1$ 和任意
+$\epsilon>0$」），「与 $\delta$ 无关」这层已经在你手上；Q3 没展开是因为我问的是「发生了什么」，
+你答「趋近于 $H$」，字面上已经答了。**理由只剩「原文写了」，不报。**
+
+### 答得好的地方（将来重考时别一起否掉）
+
+1. **Q1 连作者的那个方括号都复述到了**。你写「这样得到的是 $S_\delta$ 的一个可能结果，
+   并不是说 $S_\delta$ 一定是这样得到的（充分而不必要）」—— 书页 75 的方括号正是这句：
+   *"In ensembles in which several elements have the same probability, there may be several smallest
+   subsets that contain different elements, but all that matters is their sizes (which are equal)."*
+2. **Q4 的「建立在哪个量上」答对了，而且答的就是原文**。我在题面里写「不是概率排序」，
+   想引到 $\frac1N\log_2\frac1{P(x)}$ 上；你答「建立在 $2^{-NH}$ 这个概率值上」—— 书页 80 的原话正是
+   *"We define the typical elements of $\mathcal{A}_X^N$ to be those elements that have **probability close to
+   $2^{-NH}$**"*。两种说法是同一件事的两面，你写的定义式也完全正确。
+3. **Q5 全对，而且比作者写得干净**。你的链条：定义取绝对值 → $2^{-N(H+\beta)}<P(x)<2^{-N(H-\beta)}$
+   → 比值可达 $2^{2N\beta}$ → 代 $\beta=\alpha/\sqrt N$ 得 $\log_2 r\propto\sqrt N$。
+   与书页 83 的 *"their values of $\log_2\frac1{P(x)}$ are within $2N\beta$ of each other"* 逐项对上。
+   作者最后写成 $2^{\alpha\sqrt N}$，把因子 2 吸进了 $\alpha$；**你把 $2N\beta$ 显式留着，更清楚**。
+4. **Theorem 4.1 的陈述带对了量词**，并自己补了极限形式 $\lim_{N\to\infty}\frac1N H_\delta(X^N)=H$。
+   补得对：对每个固定的 $\delta$，定理里那句「存在 $N_0$ 使 $N>N_0$ 时……」就是极限的定义。
+5. **$\delta$ 的定性说明准确**：「其实就是有损压缩的『损』」——
+   书页 75 的 *"δ is the probability that there will be no name for an outcome x"*。
+
+### 一条定位（不是发现）
+
+你在 Q5 末尾写「这个比值应该来自 4.5 的证明，我这轮并没有读」。
+
+**那个界没藏在 §4.5 里，书页 83 的 §4.6 正文就把它复述了一遍**：
+*"if we are to keep our bound on the mass of the typical set, $P(x\in T_{N\beta})\ge1-\frac{\sigma^2}{\beta^2 N}$,
+constant?"* —— 它的**推导**在 §4.5（你绕过去了），但**式子本身**在你读过的那一页上。
+你没有靠没读过的东西作答。

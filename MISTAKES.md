@@ -346,3 +346,20 @@
 - **同一形态在 Ex 4.4 复发**：题面是两问 —— *"By how much could the size of a file be reduced…? **How would you achieve this reduction?**"* ——「多少」答对了（$1/8$），「怎么实现」没答。作者给的是 block code：8 字节块映成 7 字节块，把 56 个信息位复制进 7 个字节（书页 86）。**两道题合起来是同一个动作：把定量/构造那一半留在纸外。**
 - **重考时问什么**：直接问 (b) 与 (d) 的四个数、「6 对 6 的第一次称量给多少 bit」，以及 Ex 4.4 的 $8\to7$ 字节构造。
 - **复习记录**：
+
+#### [Ch4] $H_0(X)=H_{\delta=0}(X)$ 漏了「所有 $x$ 概率非零」这个条件 `[适用条件]`
+
+- **错在哪**：`RESTATE.md` 单元 B Q2 答「$H_\delta(X)\le H_0(X)$，当且仅当 $\delta=0$ 时等号成立」。不等式对，取等条件不对。
+- **暴露于**：第 3 步拷问 / `docs/5-第4章-信源编码定理/INTERROGATION.md` B1
+- **正解**：书页 75 把条件写在括号里 —— *"$H_0(X)$ is the special case of $H_\delta(X)$ with $\delta=0$ **(if $P(x)>0$ for all $x\in\mathcal{A}_X$)**."*
+- **反例**：$\mathcal{A}_X=\{a,b,c\}$、$P_X=\{0.5,0.5,0\}$。$H_0(X)=\log_2 3\approx1.585$；而 $S_{\delta=0}=\{a,b\}$，$H_{\delta=0}(X)=\log_2 2=1$。$\delta=0$ 却不取等 —— 零概率的 $c$ 计进了 $|\mathcal{A}_X|$，进不了 $S_0$。
+- **为什么危险**：$H_0$ 与 $H_\delta$ 是**两套计数口径** —— 前者数字母表，后者数子集。只在字母表里没有死元素时才对得上。把它们无条件等同，等于默认「可能的结果」与「会发生的结果」是同一批。
+- **复习记录**：
+
+#### [Ch4] 「引入典型集是为了什么」只答到「它可数」，缺了「所以 $S_\delta$ 也数得清」 `[适用条件]`
+
+- **错在哪**：`RESTATE.md` 单元 B Q6 答「因为典型集的元素数量可以估算：$2^{NH}$」。对，但停在三环链条的第一环。
+- **暴露于**：第 3 步拷问 / `docs/5-第4章-信源编码定理/INTERROGATION.md` B2
+- **正解**：书页 84 三环 —— ① *"we can count the typical set"*；② *"the typical set (**which is very similar to $S_\delta$**)"*；③ *"it would have been hard to count how many elements there are in $S_\delta$"*。绕道典型集的**全部理由**是它跟目标很像、又比目标好数。
+- **为什么危险**：② 最容易被自己 Q4 的答案挡掉 —— Q4 强调的是典型集与 $S_\delta$ 的**区别**（含不含最可能元素），书页 84 强调的是两者**很相似**。两句都对，但只留前一句，就看不出绕道为什么划算，典型集会退化成一个凭空多出来的概念。
+- **复习记录**：

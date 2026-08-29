@@ -27,7 +27,7 @@
 - $H_2(p) = H(p,1-p) = p\log_2\frac{1}{p} + (1-p)\log_2\frac{1}{1-p}$ ensemble 为二值情况时的熵。很眼熟：cross-entropy loss
 - raw bit content： $H_0(X)=\log_2|A_X|$ 完整区分一个 ensemble 的所有结果所需的最少的二进制 bit 数量，也是对这个 ensemble 的输出做无损压缩所需的最少的 bit 数。这个值也是 $H(X)$ 的最大值，当且仅当 $X$ 是均匀分布时取到。
 
-### 读完该能回答的 6 个问题
+### 问题
 
 1. Ex 4.1 里作者问「确定了哪个球异常、且知道它是重是轻之后，你获得了多少信息」。用 §4.1 的记号把这个数写出来；再写出**一次称量最多**能给多少。两者一比，得到的称量次数下界是几？
 
@@ -58,3 +58,51 @@ $$
 6. Ex 4.5 给出结论之后，作者说压缩器实际上只有两条路可走。哪两条？本章接下来走的是哪一条，为什么另一条要留到后面几章？
 
 要么有损压缩，接受 ensemble 中的某几个结果被压缩成同样的值（在图像压缩中，就是说两个图像某个位置的像素值不同，但压缩得到结果却相同）；要么无损压缩，接受 ensemble 中的某些结果被压缩成更长的值。本章接下来讨论有损压缩。我没读后续章节哪知道为什么要留着，可能更复杂吧。
+
+
+### 关键概念
+
+- 风险参数 $\delta$: 其实就是有损压缩的“损“。一个 ensemble 的结果 $x$，压缩算法有最大为 $\delta$ 的概率给不出结果。
+- smallest $\delta$-sufficient subset: 对于一个 ensemble $X$，$S_{\delta}$ 是 $A_X$ 的最小的满足 $P(x\in S_{\delta})\geq 1-\delta$ 的子集
+- essential bit content $H_{\delta}(X) = \log_2|S_{\delta}|$
+- extended ensembles $X^N=X_1,\cdots,X_N$，ensemble $X$ 以独立重复变量 (iid) 的形式重复 N 次构成的新 ensemble，其输出 $\mathbf{x}=(x_1,\cdots,x_N)$
+- Shannon's Source Encoding Thoerem: 对于 ensemble $X$，其熵 $H(X)=H$. 对于任意 $0<\delta<1$ 和任意 $\epsilon>0$，都存在整数 $N_0，当 $N>N_0$ 时以下结果恒成立
+$$
+\left|\frac{1}{N}H_{\delta}(X^N)-H\right|<\epsilon
+$$
+根据极限的定义，这意味着
+$$\lim_{N\rightarrow+\infty}\frac{1}{N}H_{\delta}(X^N)=H$$
+- Typical Set: $X^N$ 的概率接近 $2^{-NH}$的可能结果的集合（$A_X^N$ 的子集）。$\beta$ 是对“接近“程度的度量。$N\rightarrow+\infty$时，$T_{N\beta}$ 包含几乎所有的概率（即下面的渐近均分性）
+
+$$T_{N\beta}\equiv\left\{\mathbf{x}\in A_X^N: \left|\frac{1}{N}\log_2\frac{1}{P(\mathbf{x})}-H\right|<\beta\right\}$$
+- 渐近均分性 Asympotic Equipartition Principle: $N$ 足够大时，$\mathbf{x}=(x_1,\cdots,x_N)$ 几乎一定属于 $A_X^N$ 的一个大小为 $2^{NH}$ 的子集，每个的概率都接近 $2^{-NH}$
+
+### 问题
+
+1. 给你一个系综和一个 $\delta$，把 $S_\delta$ 构造出来的算法是什么？
+
+把 $X$ 的可能结果按概率从大到小排列，依次加入集合，直到这个集合满足 $S_{\delta}$ 的定义。注意，这样得到的是 $S_{\delta}$ 的一个可能结果， 并不是说 $S_{\delta}$ 一定是这样得到的（充分而不必要）
+
+2. $H_0(X)$ 与 $H_\delta(X)$ 是什么关系？在什么条件下这个关系成立？
+
+$H_{\delta}(X)\leq H_0(X)$，当且仅当 $\delta=0$ 时等号成立
+
+3. 单个系综的 $H_\delta(X)$ 是一条随 $\delta$ 变化很大的阶梯。推到 $X^N$、让 $N$ 增大之后，$\frac1N H_\delta(X^N)$ 发生了什么？Theorem 4.1（书页 78）把这件事写成了什么形式？
+
+$\frac1N H_\delta(X^N)$趋近于 $H$. 定理 4.1 其实就是用极限的定义对这种趋近做了描述。
+
+4. 典型集 $T_{N\beta}$ 的定义建立在**哪个量**上（不是「概率排序」）？它与 $S_\delta$ 有两点明确的区别，分别是什么？
+
+建立在 $2^{-NH}$ 这个概率值上。按照1 中的构造方法，$S_\delta$ 包含概率从最大到某个值的全部可能结果，而典型集只包含概率接近 $2^{-NH}$ 的结果，尤概率最大的那些结果通常不在其中。这似乎是一个区别，第二个区别我不知道是什么意思。
+
+5. §4.6 说 "asymptotic equipartition" 里的「均分」只在很弱的意义上成立。弱在哪？那里给了一个随 $N$ 增长的比值，它是什么？
+
+弱的意思是说典型集中元素的概率并不完全相等，甚至并不接近，可能相差很多个数量级，因为其定义是根据绝对值，化简后得到
+
+$$2^{-N(H+\beta)}<P(X)<2^{-N(H-\beta)}$$
+
+因此，典型集中两个元素的概率比值可以达到 $r=2^{2N\beta}$。由于 $\beta\propto\frac{1}{\sqrt{N}}$，所以这个概率比可达 $\log_2r\propto\sqrt{N}$，随着 N 增大是相当大的。这个比值应该来自 4.5 的证明，我这轮并没有读。
+
+6. 分块压缩的最优子集按定义就是 $S_\delta$，不是典型集。那么引入典型集是为了什么？
+
+因为典型级的元素数量可以估算：$2^{NH}$
