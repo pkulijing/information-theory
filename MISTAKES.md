@@ -396,3 +396,14 @@
 - **同一个缺口在同一天露了两次头**：书页 94 §5.2 开头作者的第二个反问（码里含一个长度 1 的码字时，最多能有几个长度 3 的码字）答成「对于 prefix code 显然是 4 个……对于非 prefix code，我想不到一个完整的证明」——那个证明正是 McMillan 方向：预算 $1-1/2=1/2$，每个长度 3 花 $1/8$，故**任何唯一可译码**最多 4 个。作者在同一处也只给了 *"Intuitively, we think this unlikely."*，证明留到下一页。
 - **重考时问什么**：「为什么限定只用前缀码不损失性能」，要求把两个方向各安在哪一步上说清楚。
 - **复习记录**：
+
+#### [Ch5] 把 §5.4 证定理用的取整码当成了 Huffman —— 「码长一律不短于 Shannon 信息量」 `[概念倒置]`
+
+- **错在哪**：`RESTATE.md` 单元 B Q5 答「码长一律不短于 shannon 信息量」。反例就印在他刚看过的那张表里（书页 99 表 5.5）：符号 $c$ 的 $p=0.2$、$h(p)=2.3$，而 Huffman 给的 $l=2$ —— **比 Shannon 信息量还短**。
+- **暴露于**：第 3 步拷问 / `docs/6-第5章-符号码/INTERROGATION.md` B1
+- **原文**：书页 99 —— *"The codelengths selected by the Huffman algorithm are **in some cases longer and in some cases shorter** than the ideal codelengths, the Shannon information contents $\log_2 1/p_i$."* 书页 100 的英文码同样两向都有：$q$ 的 $h=10.3$ 而 $l=9$，$e$ 的 $h=3.5$ 而 $l=4$。
+- **错从哪来**：$l_i\ge\log_2\frac1{p_i}$ **是真的**，但那是 §5.4 为证 Theorem 5.1 而取的 $l_i=\lceil\log_2\frac1{p_i}\rceil$ —— 向上取整当然不会更短。**Huffman 不是那个码。** 把证明用的构造当成了算法本身。
+- **作者提前堵过这个口子**（书页 98，方括号里）：*"[We are not asserting that the optimal code necessarily uses these lengths, we are simply choosing these lengths because we can use them to prove the theorem.]"* 那个取整码只是够用来证定理，不是最优码。
+- **为什么危险**：$\lceil\cdot\rceil$ 这个构造和 Huffman 都出现在相邻两节、都叫「最优码长」附近的东西，且都满足 $L\ge H$ —— **在平均意义上它们的结论一致，只在逐符号意义上分道扬镳**。而 §5.3 的下界管的正是平均。Huffman 之所以更优，恰恰因为它**允许某些符号比 $h(p_i)$ 短**，在别处补回来。
+- **往后会撞上**：Ex 5.21 给 $X^2/X^3/X^4$ 造码时这类符号成批出现，带着「一律不短于」去做会以为自己算错了；Ex 5.26 / 5.27 同理。
+- **复习记录**：

@@ -125,3 +125,141 @@
 已转存到单元 B 的预览 —— 它们在 Huffman 那里才承重。
 
 ---
+
+---
+
+## 单元 B（书页 97-101）
+
+**1 条发现，在「错误」栏；「遗漏」栏与「术语正确性幻觉」栏为空。**
+
+### B1（错误）—— Huffman 的码长**不是**一律不短于 Shannon 信息量，反例就印在同一张表里
+
+**你写的**（Q5 末行）：
+
+> 码长一律不短于 shannon 信息量。
+
+**原文**（书页 99，紧跟那个五符号例子）：
+
+> "The codelengths selected by the Huffman algorithm (column 4 of table 5.5) are **in some cases
+> longer and in some cases shorter** than the ideal codelengths, the Shannon information contents
+> $\log_2 1/p_i$ (column 3)."
+
+反例就在你刚看过的表 5.5 里：
+
+| $a_i$ | $p_i$ | $h(p_i)=\log_2\frac1{p_i}$ | Huffman 的 $l_i$ | |
+| - | - | - | - | - |
+| a | 0.25 | 2.0 | 2 | 相等 |
+| b | 0.25 | 2.0 | 2 | 相等 |
+| **c** | **0.2** | **2.3** | **2** | **短了** |
+| d | 0.15 | 2.7 | 3 | 长了 |
+| e | 0.15 | 2.7 | 3 | 长了 |
+
+书页 100 的英文 Huffman 码（图 5.6）同样两个方向都有：$q$ 的 $h=10.3$ 而 $l=9$、$j$ 的 $h=10.7$ 而 $l=10$、$z$ 的 $h=10.4$ 而 $l=10$（都短了）；$e$ 的 $h=3.5$ 而 $l=4$（长了）。作者在那里也点了一句 "Observe the disparities between the assigned codelengths and the ideal codelengths $\log_2 1/p_i$."
+
+#### 这个错是从哪来的
+
+$l_i\ge\log_2\frac1{p_i}$ 这件事**是真的**，但它属于 §5.4 —— 那里为了证 Theorem 5.1，把码长取成 $l_i=\lceil\log_2\frac1{p_i}\rceil$，向上取整当然不会比 $\log_2\frac1{p_i}$ 短。
+
+**Huffman 不是那个码。** 你把 §5.4 证明里用的那个构造当成了 §5.5 的算法。
+
+而作者在书页 98 恰好用一个方括号提前堵过这个口子：
+
+> "[**We are not asserting that the optimal code necessarily uses these lengths**, we are simply
+> choosing these lengths because we can use them to prove the theorem.]"
+
+那个取整码只是**够用来证定理**的一个码，不是最优码。Huffman 才是最优的，而它之所以能更优，正是因为**允许给某些符号比 $h(p_i)$ 更短的码字**，在别处补回来 —— 平均下来仍满足 $L\ge H$（§5.3 的下界管的是平均，不是逐个符号）。
+
+**往后会撞上**：Ex 5.21 给 $X^2/X^3/X^4$ 造 Huffman 码时，这类「比 Shannon 信息量还短」的符号会成批出现；Ex 5.26 / 5.27 也一样。带着「一律不短于」去做，会以为自己算错了。
+
+---
+
+### Q1 / Q2 / Q3 / Q4 / Q6：全对，不列条目
+
+- **Q1** —— $q_i$ 把 $\{l_i\}$ 变成一个**归一化的概率分布**，Gibbs 不等式才有两个分布可用。就是这一步。
+- **Q2 / Q3 / Q4** —— 条件、两件验证、以及那个量是 $D_{\mathrm{KL}}$ 且非负，都对。
+- **Q6** —— 你把冲突点认出来了（第 4 章教的是自顶向下按概率均分）。补一句作者没写、但值得记的**解释**：第 4 章你**能自由设计实验**（怎么分随你），所以每步局部最优可以一路做到底；这里分法被「给定的 $\{p_i\}$ + 一个符号一个码字」卡死，**根部那一刀会提前砍掉下面的可能性**。Huffman 从叶子往根反着建，正是为了不在根部先下判断。
+
+### 你的 §5.3 推导比原文更完整，值得留一笔
+
+书页 97 的证明把 Gibbs 不等式当黑箱用，一步跨到 $L\ge H$；你写的是
+
+$$L(C,X)=H(X)+D_{\mathrm{KL}}(p\Vert q)-\log z$$
+
+**把 $D_{\mathrm{KL}}$ 显式留在了式子里。** 这等于顺手把 §5.4「用错码长的代价」那条结论（书页 98）一起证了 —— 作者是把它当成另一节的内容、并且加了「complete code」的前提才写成 $L=H+D_{\mathrm{KL}}$ 的；你的版本多带一个 $-\log z$ 项，**不完备时也成立**，是更一般的形式。你在下面那条又单独注明了「前提是 complete code」，两边都拿到了。
+
+### 「遗漏」栏为空
+
+### 关于你提的：三个 source coding 定理的等价性
+
+**结论：三个陈述，两个定理。** 你数的第二个（书页 81 的 verbal statement）与 Theorem 4.1
+**是同一个定理**，只是换了货币；Theorem 5.1 才是另一个，它与前两者**不等价、也互不蕴含**。
+
+#### 三个陈述
+
+| # | 出处 | 形态 |
+| - | - | - |
+| ① | **Theorem 4.1**，书页 78 | 给定 $\epsilon>0$、$0<\delta<1$，存在 $N_0$，使 $N>N_0$ 时 $\left\lvert\frac1N H_\delta(X^N)-H\right\rvert<\epsilon$ |
+| ② | **Shannon's source coding theorem (verbal statement)**，书页 81，§4.4 末尾 | $N$ 个 i.i.d. 变量可以压进**多于** $NH(X)$ 比特而信息损失的风险可忽略（$N\to\infty$）；反过来若压进**少于** $NH(X)$ 比特，则几乎必定丢失信息 |
+| ③ | **Theorem 5.1**，书页 98（书页 91 章首先给过一次口语版） | $H(X)\le L(C,X)<H(X)+1$ |
+
+**① 和 ② 连名字都一样** —— 书页 78 那个标的是 "Theorem 4.1 Shannon's source coding theorem"，
+书页 81 那个标的是 "Shannon's source coding theorem (verbal statement)"。作者是在**用同一个名字
+给同一个定理的两种写法**，不是又证了一个新定理。
+
+#### ① ⟷ ② 的逐项翻译
+
+$H_\delta(X^N)$ 按定义就是「允许失败概率 $\delta$ 时，分块编码所需的最少比特数」（书页 75），
+所以两者只差一次换算：
+
+| ② 的措辞 | ① 里对应哪一半 |
+| - | - |
+| 压进**多于** $NH$ 比特、损失风险可忽略 | $\delta$ 取得**很小**时 $\frac1N H_\delta(X^N)<H+\epsilon$（可达性） |
+| 压进**少于** $NH$ 比特、几乎必定丢信息 | $\delta$ 取得**很大**（接近 1）时仍有 $\frac1N H_\delta(X^N)>H-\epsilon$（逆定理） |
+
+Theorem 4.1 里那句 "$0<\delta<1$"（**任意**的 $\delta$）就是把这两半一次装进去的装置。
+作者在书页 78 陈述定理**之前**那段话说的正是这件事：
+
+> "As long as we are allowed a tiny probability of error $\delta$, compression down to $NH$ bits
+> is possible. **Even if we are allowed a large probability of error, we still can compress only
+> down to $NH$ bits.** This is the source coding theorem."
+
+#### 作者自己说的「等价」，说的是 ② 与 AEP，不是 ② 与 ①
+
+书页 81 原文：
+
+> "The 'asymptotic equipartition' principle is equivalent to: [② 的陈述] …
+> **These two theorems are equivalent** because we can define a compression algorithm that gives
+> a distinct name of length $NH(X)$ bits to each $\mathbf{x}$ in the typical set."
+
+所以书里的链条是 **AEP ⟺ ②**，而 **①** 是 ② 的形式化版本（$H_\delta$ 那套记号），§4.5 的证明
+用的也正是典型集与大数律。三者讲的是同一件事的三种表述：机制（AEP）、口语（②）、形式（①）。
+
+**顺带一处不严谨，与你对 Ex 5.14 题解的判断同类**：他给的那句理由（"because we can define a
+compression algorithm that gives a distinct name of length $NH$ bits to each $\mathbf{x}$ in the
+typical set"）只支撑了 **AEP $\Rightarrow$ ② 的可达性那一半**。逆定理那一半（少于 $NH$ 必丢信息）
+要另外论证：典型集里每个元素概率都 $\approx2^{-NH}$，所以随便挑 $2^{N(H-\epsilon)}$ 个也只盖住
+$\approx2^{-N\epsilon}$ 的概率，$N$ 一大就趋于 0。**「equivalent」这个词他用得比证出来的松。**
+
+#### 而 ③ 与前两者确实不等价
+
+| | ① / ②（同一个定理） | ③ Theorem 5.1 |
+| - | - | - |
+| 编码对象 / 码长 | 一整块 $N$ 个符号 / 定长 | 一个符号 / 变长 |
+| 有损吗 | **有损**（失败概率 $\delta$） | **无损** |
+| 渐近吗 | **是**，要 $N\to\infty$ | **否**，有限系综直接成立 |
+| 结论的形状 | 极限意义下的等式（每符号恰好 $H$ 比特） | 一个**区间**，1 比特宽度消不掉 |
+
+①/② 推不出 ③ —— 它们讲的是分块有损方案，对「一符号一码字且无损」这个约束下能做到什么，一个字没说。
+③ 推不出 ①/② —— 符号码那 1 比特开销去不掉，而 ①/② 要求逼近到任意 $\epsilon$。
+
+**它们的联系不是等价，是「$H$ 总是那个答案」。** 换编码机制、换有损无损、换渐近非渐近，出来的还是 $H$
+—— 这就是作者在书页 91 写的 "We **again** verify the fundamental status of the Shannon information
+content and the entropy."
+
+另有一条**具体的**连接（仍不是等价）：把 ③ 用在 $X^N$ 上，每符号开销降到 $1/N$ 以下，也能逼近 $H$，
+而且是**无损**的。作者在书页 101 明说这是权宜之计，代价两条：丢掉即时可解码性；要为海量串算概率、
+建一棵巨大的树。**这条路存在但不划算，所以第 6 章换的是另一套机制。**
+
+### 笔误
+
+「码长一律不短**语** shannon 信息量」→ 不短于（但这句话本身的对错见 B1）；「符号码的**的** source coding 定理」；「证明了**他**非负」→ 它。
