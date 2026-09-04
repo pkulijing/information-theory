@@ -351,10 +351,36 @@ $p_0=0.6$ 一组（$H(X)=0.971$）：$N=2$ 时 $L/N=1.000$、每符号超出 $0.
 
 ### 我的解答
 
-不会。
+1/3, 1/3, 1/6, 1/6 应该就可以吧
 
 
 ### 判卷
+
+**对，而且这就是作者给的第一个答案**（书页 106，他写作 $\{1/6,1/6,1/3,1/3\}$，同一个分布）：
+
+> "The set of probabilities $\{p_1,p_2,p_3,p_4\}=\{1/6,1/6,1/3,1/3\}$ gives rise to two different optimal sets of codelengths, because at the second step of the Huffman coding algorithm we can choose any of the three possible pairings. We may either put them in a constant length code $\{00,01,10,11\}$ or the code $\{000,001,01,1\}$. Both codes have expected length 2."
+
+不过「应该就可以吧」不是答案的一部分 —— 这道题要的是**举出那两个码**，那正是它标 `[2]` 而不是 `[1]` 的原因。补上：
+
+**第一步没有选择**：两个最小的是两个 $1/6$，合并成 $1/3$。
+**第二步出现三重并列**：手上是三个 $1/3$（两个原始符号 + 一个含两片叶子的组）。挑哪两个合并，结果不同：
+
+| 第二步挑谁 | 得到的码 | 码长 | $L$ |
+| --- | --- | --- | --- |
+| 两个**原始** $1/3$ | $\{00,01,10,11\}$ | $\{2,2,2,2\}$ | $\frac13\cdot2\cdot2+\frac16\cdot2\cdot2=2$ |
+| 一个原始 $1/3$ + 那个**组** | $\{1,01,000,001\}$ | $\{1,2,3,3\}$ | $\frac13\cdot1+\frac13\cdot2+\frac16\cdot3\cdot2=2$ |
+
+我另外穷举了全部满足 Kraft 的整数码长向量（$l_i\le7$），确认这个分布下期望长度的最小值是 $2$，且**恰好有两个**多重集达到它：$\{2,2,2,2\}$ 与 $\{1,2,3,3\}$ —— 不多不少，正是作者说的那两个。
+
+**作者还给了另外两个分布**（同页）：$\{1/5,1/5,1/5,2/5\}$ 和 $\{1/3,1/3,1/3,0\}$。我把它们也穷举了一遍：前者同样恰好给出 $\{2,2,2,2\}$ 与 $\{1,2,3,3\}$、$L=2$；后者因为有个零概率符号，那个符号的码长可以任意加长而不影响 $L$，所以最优多重集有一大把（$\{2,2,2,3\}$、$\{1,2,3,5\}$……都是），算是个取巧的答案。
+
+#### 一个容易顺手推错的推论
+
+看到「并列 $\to$ 有选择 $\to$ 码长不同」，很容易以为**只要 Huffman 过程里出现并列就会有多个最优码长集**。**不成立。** 反例就在手边：$I=4$ 的**均匀**分布 $\{1/4,1/4,1/4,1/4\}$ 每一步都是并列，但穷举下来最优多重集只有 $\{2,2,2,2\}$ 一个。Ex 5.21 的 $X^4$（$p_0=0.6$）也一样 —— 那里并列多到作者要在 Table 5.10 底下专门注一句「概率相同的串拿到了不同码长」，但**多重集**是唯一的（你的程序与作者的表在多重集上完全一致）。
+
+要产生**不同的多重集**，并列的双方还得**结构不同** —— 这里第二步并列的三个 $1/3$ 里，有两个是单叶子、一个是装了两片叶子的组，选中组就等于把两片叶子一起压深一层。**并列是必要的，不是充分的。**
+
+（这个「什么样的 $p$ 才会这样」的完整刻画就是 Ex 5.23，本轮不做。）
 
 
 
@@ -676,9 +702,103 @@ $l^+$ 整个消掉了 —— 一条只有一个变量的曲线，峰在 $t=\ln2$
 
 ### 我的解答
 
+由于 extra bit 问题，如果直接对于单个 bit 做 Huffman Code，浪费是非常严重的（Expected length 和熵的比值在 10 倍以上），解决办法就是对多个 bit 的结果一起做压缩，将 extra bit 的影响在多个 bit 间分摊。随着 bit 数变多，浪费在降低，但由于要计算指数级别的概率数量，计算复杂度会显著变高。我写了一点代码，从 N=16 开始就能明显感觉到延迟。当然，这个代码的性能现在是很差的，有很多的优化空间，比如我其实不需要对于所有 $2^N$ 个排列独立计算概率，只要用组合数算出每个概率对应的排列的数量即可，而计算组合数时，可以进一步对阶乘查表优化；再比如这里用字符串构造排列，然后去数个数的做法是相当低效的，可以直接用二进制数做排列然后用 $n&n-1$计算 1 的个数；等等。但这已经足够说明问题，更多的 bit 数就是会导致更多的计算成本。N=16 时，L/N=1.31，N=20时 $L/N=1.2$，似乎已经达到可以接受的比例了。
 
+但我抛开 Huffman code 的约束，天马行空地想到另一种编码的方式：对于二进制序列，是不是可以直接用每个 1 之前0 的个数来做编码，然后再额外记录末尾 0 的个数。比如 10001000000100，编码为036|2, 00010011 编码为320|0。我这里只是为了举例，实际上对于 0.99 的情况，序列中几乎全是0，这种方法应该可以做到极大的压缩，直觉上似乎比 Huffman code 是更优的方案。但它的压缩比我不知道该怎么计算。
 
 ### 判卷（AI 独立推导，无作者解答可对照）
+
+（本题无作者解答，以下为独立推导。）
+
+**两半都对：分块是正解，你「抛开 Huffman」想到的那个方案更是正解 —— 而且它并没有抛开 Huffman。** 但有三处要补：一个标错的名字、一问没答、一个你说不知道怎么算的压缩比（可以算，而且算出来的结果很好）。
+
+#### 一、那三个数标错了名字：打印的是 $L/H-1$，不是 $L/N$
+
+`ex29_cal()` 里打印的是
+
+```python
+huffman_code.expected_length() / huffman_code.entropy() - 1
+```
+
+也就是**超出熵的比例**，不是每源符号码长。所以 $N=16$ 的 $0.31$、$N=20$ 的 $0.20$ 被写成了「$L/N=1.31$」「$L/N=1.2$」。真实的两列是这样（我用你的代码复算）：
+
+| $N$ | 码字数 $2^N$ | $L$ | **$L/N$** | $L/H-1$ |
+| --- | --- | --- | --- | --- |
+| 1 | 2 | $1.0000$ | $1.0000$ | $11.38$ |
+| 2 | 4 | $1.0299$ | $0.5150$ | $5.37$ |
+| 4 | 16 | $1.0908$ | $0.2727$ | $2.38$ |
+| 8 | 256 | $1.2573$ | $0.1572$ | $0.945$ |
+| 12 | 4 096 | $1.4668$ | $0.1222$ | $0.513$ |
+| 16 | 65 536 | $1.6912$ | $0.1057$ | $0.308$ |
+| 20 | 1 048 576 | $1.9458$ | $0.0973$ | $0.204$ |
+
+（$H(X)=H_2(0.01)=0.08079$ bit / 源 bit。）
+
+**有一个一眼就能报警的自查：$L/N>1$ 是不可能的。** 原样发原始比特就是 $L/N=1$，任何号称压缩的方案都不会更差。看到 $1.31$ 就该知道那不是 $L/N$。这类「打印的量和写下的名字对不上」很难靠复查推导发现，只能靠这种量纲/范围级的常识兜底。
+
+顺带，你说的「$N=20$ 时 $L/N=1.2$，似乎已经达到可以接受的比例了」—— 换成正确的量之后判断反而更强了：$L/N=0.0973$ 对熵 $0.0808$，**只超 20%**，而不是「多花 20%」那么模糊。
+
+#### 二、"Estimate how many codewords your proposed solutions require" 这一问没答
+
+这是题面的第二句，而且是 MacKay 在 §5.6 结尾指向这道题时唯一强调的东西（书页 101）：
+
+> "One will end up explicitly computing the probabilities and codes for a huge number of strings, **most of which will never actually occur.** (See exercise 5.29 (p.103).)"
+
+分块方案要 $2^N$ 个码字：$N=20$ 就是 **1 048 576 个**。而「most of which will never actually occur」在这个源上具体是这样（$N=20$，$f=0.01$）：
+
+| 块里 1 的个数 | 这类块有几个 | 概率 | 累计 |
+| --- | --- | --- | --- |
+| 0 | 1 | $0.8179$ | $0.8179$ |
+| 1 | 20 | $0.1652$ | $0.9831$ |
+| 2 | 190 | $0.01586$ | **$0.9990$** |
+| 3 | 1 140 | $0.00096$ | $0.99996$ |
+
+**211 个码字承担了 99.9% 的概率，剩下 1 048 365 个码字分摊千分之一。** 你说的「计算复杂度会显著变高」是对的，但真正的病灶不是慢，是**码本的绝大部分是死重**。你自己已经摸到了门口（「不需要对所有 $2^N$ 个排列独立计算概率，只要用组合数算出每个概率对应的排列数量」）—— 那正是在说：**真正不同的东西只有 $N+1$ 种，$2^N$ 这个数是被排列组合灌出来的。**
+
+#### 三、你那个「天马行空」的方案：它有名字，而且它是这道题的正解
+
+> 「对于二进制序列，是不是可以直接用每个 1 之前 0 的个数来做编码……但它的压缩比我不知道该怎么计算。」
+
+**这就是 run-length coding（游程编码）。** 而且注意一件事：**你并没有抛开 Huffman** —— 你只是换了个 alphabet，把「源符号 = 一个 bit」换成「源符号 = 一个游程长度」，然后仍然要对这个新 alphabet 做 Huffman。题面问的正是 "how Huffman codes **could be used** to compress this source efficiently"，所以这是在答题，不是离题。
+
+**压缩比这样算。** 设 $f=0.01$，游程长度 $r$（一个 1 之前有几个 0）服从几何分布 $P(r)=(1-f)^r f$。两个量：
+
+$$\mathbb{E}[\text{每个游程覆盖的源 bit}]=\mathbb{E}[r]+1=\frac{1-f}{f}+1=\frac1f=100$$
+
+$$H(R)=\frac{H_2(f)}{f}=\frac{0.08079}{0.01}=8.079\ \text{bit / 游程}$$
+
+第二个式子的来历值得单独看一眼：$N$ 个源 bit 里大约有 $Nf$ 个游程，两边的总熵必须相等，$N\,H_2(f)=(Nf)\,H(R)$，所以 $H(R)=H_2(f)/f$。于是
+
+$$\text{速率}=\frac{L_{\text{游程}}}{1/f}<\frac{H(R)+1}{100}=\frac{9.079}{100}=0.0908\ \text{bit / 源 bit}.$$
+
+**光是这个粗糙上界（$0.0908$）就已经打赢了 $N=20$ 的分块方案（$0.0973$）。** 实际做出来更好 —— 几何分布是无穷的，要截断：给 $r=0,\dots,R-1$ 各一个码字，再加一个逃逸符号表示「已经 $R$ 个 0 还没等到 1」。我实算了几个 $R$：
+
+| $R$ | 码字数 | $L$（bit/符号） | 每符号覆盖源 bit | **速率** | 超出熵 |
+| --- | --- | --- | --- | --- | --- |
+| 32 | 33 | $2.375$ | $27.50$ | $0.08636$ | $6.9\%$ |
+| **64** | **65** | $3.846$ | $47.44$ | **$0.08108$** | **$0.35\%$** |
+| 128 | 129 | $5.868$ | $72.38$ | $0.08108$ | $0.35\%$ |
+| 512 | 513 | $8.058$ | $99.42$ | $0.08105$ | $0.32\%$ |
+
+对照分块方案：
+
+| 方案 | 码字数 | 速率 | 超出熵 |
+| --- | --- | --- | --- |
+| 分块 $N=20$ | **1 048 576** | $0.0973$ | $20.4\%$ |
+| 游程 $R=64$ | **65** | $0.0811$ | $0.35\%$ |
+
+**码本小了一万六千倍，同时压得更好。** 这就是这道题真正想让人看到的东西：分块之所以贵，是因为它把码本花在了「哪些位置是 1」的全部排列上，而稀疏源的信息**只在少数几个位置上**；游程编码直接编那几个位置，$2^N$ 里的死重当场消失。
+
+（$R=64$ 是个甜点：$0.99^{64}=0.525\approx\frac12$，逃逸符号正好拿到 1 bit 的码字，几乎没有取整损失。）
+
+#### 四、两条边界
+
+1. **游程编码不在这本书里。** 我搜过全书，`run-length` 只在第 17 章出现，指的是受限信道的**游程限制**（constrained channel），跟压缩无关。所以这条路是你自己走出来的，书上没给。
+2. **MacKay 自己的下一步是别的方向。** 书页 101 末段：
+
+   > "The defects of Huffman codes are rectified by **arithmetic coding**, which dispenses with the restriction that each symbol must translate into an integer number of bits. Arithmetic coding is the main topic of the next chapter."
+
+   也就是说：你的游程方案绕开了「码本爆炸」，但没绕开 Huffman 的另一个约束 —— **每个符号必须占整数个 bit**。上表里那 $0.35\%$ 就是这条约束的残余。第 6 章会把它一起拿掉。
 
 
 
@@ -704,9 +824,72 @@ $l^+$ 整个消掉了 —— 一条只有一个变量的曲线，峰在 $t=\ln2$
 
 ### 我的解答
 
+显然，对于有 $2^N$ 个瓶子的情况，直接二分法检测就好了。数学教授这么信誓旦旦地说应该先拿出来一个，又明确说是 100~200 之间，那应该是有 129 个：单独拿掉一个瓶子之后就是完美的二分法了。
 
+单独拿出来一个先检测。然后再遵守 2 分是没有必要的。129 可以二分为 64 vs 65，如果是 64 那一堆有毒，那剩下的就是个标准的二分，这样需要的检测次数就比教授的策略少一次了。如果 65 那一堆有毒，那可以继续二分为 32 vs 33，如果在 32 那一堆里，那就又是个标准的二分，仍然比教授的策略少一次。总之，在绝大多数情况下 (128/129的概率)，直接对 129 做二分分割，都是比教授的策略更优的。定量的来说，教授的方案一定需要 8 次检测，而我们直接二分的方案有 127/129 的概率只需要 7 次，有 2/129 的概率需要 8 次，期望是 7.0155 次。
+
+这其实就是 5.28 的结论的一个应用。这里 $I=129$，$l^{+}=8$，$f^{+}=2/129$. 只有两种情况需要增加一个 bit 的编码长度。剩下 127 种情况都与 $I=128$ 所需的 codelength 相同。
 
 ### 判卷（AI 独立推导，无作者解答可对照）
+
+（本题无作者解答，以下为独立推导。）
+
+**129 对，最优期望 $7.0155$ 对，与 Ex 5.28 的挂钩也对。** 五问答了三问半，缺的是「教授的策略平均浪费多少」这个数，而它缺的原因是前面一句话算错了。
+
+#### 一、129 这个数，条件可以写得更死
+
+你的理由是「拿掉一个之后正好是完美二分」。把它写成判据：教授先测一杯**不抬高最坏情况**，当且仅当
+
+$$\lceil\log_2(N-1)\rceil+1=\lceil\log_2 N\rceil,$$
+
+而这只在 $N=2^k+1$ 时成立。$100<N<200$ 里只有 $N=129$（$k=7$）。$N=130$ 就不行：$\lceil\log_2129\rceil+1=9>8=\lceil\log_2130\rceil$。**「它不重要选哪一杯」也在这里 —— 129 杯等概率，先测哪一杯都对称。**
+
+#### 二、「教授的方案一定需要 8 次」不对，差的就是这一句
+
+有 $1/129$ 的概率第一杯就是毒杯，那时只花 1 次。所以
+
+$$L_{\text{教授}}=\frac1{129}\cdot1+\frac{128}{129}\cdot8=\frac{1025}{129}=7.9457.$$
+
+（教授的码长多重集是「一个 1 加 128 个 8」。）而你自己算对的那个：
+
+$$L_{\text{最优}}=\frac{127\cdot7+2\cdot8}{129}=\frac{905}{129}=7.0155,$$
+
+于是题面问的 "**What is the expected waste** relative to this optimum" 就是
+
+$$\Delta=\frac{1025-905}{129}=\frac{120}{129}=\frac{40}{43}=0.9302\ \text{次化验}.$$
+
+**平均白花将近一次化验** —— 而委员的原话正是 "won't that waste **a test**?"。他不但方向对，连量级都说中了。
+
+#### 三、教授错在哪：他优化的是另一个目标
+
+这一问你用「64 vs 65 分割能少一次」答了，成立，但没说到根上。**两种策略的最坏情况完全一样，都是 8 次**：
+
+| | 码长多重集 | 最深 | Kraft | $L$ |
+| --- | --- | --- | --- | --- |
+| 教授 | $\{1\}\cup\{8\times128\}$ | $8$ | $\frac12+\frac{128}{256}=1$ | $7.9457$ |
+| 最优 | $\{7\times127\}\cup\{8\times2\}$ | $8$ | $\frac{127}{128}+\frac{2}{256}=1$ | $7.0155$ |
+
+$\lceil\log_2129\rceil=8$ 是任何策略的最坏情况下界，两者都取到了。**所以教授说 "it's part of the best procedure" 在「最坏情况」这个意义上是对的 —— 他只是把 best 理解成了 minimax，而委员关心的是平均。** 一句话：**教授最小化 $l_{\max}$，Huffman 最小化 $L$；129 这个数恰好让两个目标的答案分道扬镳。**
+
+还有两件事这张表说得比语言清楚：
+
+1. **两个码都是完备的**（Kraft 都取等）。所以「完备」不足以推出「最优」—— 预算花光了，也可能花在错的地方。
+2. **教授的码长里同时有 1 和 8。** 按 Ex 5.28 判卷里那个交换论证：只要存在 $l_a+2\le l_b$，把这对换成 $(l_a+1,l_b-1)$ 就能保持可行、且严格改善（对均匀源而言）。$1$ 与 $8$ 差了 $7$，**它离最优有多远，从这个差值就能一眼看出来。**
+
+#### 四、"Explain the relationship to symbol coding"（第五问）
+
+逐条对上去：
+
+| 毒酒问题 | 符号码 |
+| --- | --- |
+| 129 只杯子，等概率 | 均匀源，$I=129$ |
+| 一次化验（可混合任意子集） | 一个码字比特 |
+| 一套化验流程 | 一棵二叉树 / 一个前缀码 |
+| 找出毒杯用的化验次数 | 码长 $l(x)$ |
+| 期望化验次数 | $L(C,X)$ |
+| 最优流程 | 均匀源上的 Huffman 码 $\Rightarrow$ **Ex 5.28**：$127$ 个 7 次、$2$ 个 8 次 |
+
+**「可以混合任意若干杯一起化验」这一条正是全部关键** —— 它保证任意子集都能问，所以可用的决策树是**全部**前缀码，Huffman 的最优性可以原样搬过来。（对照 Ex 5.24：二十问里能问的子集是受限的，那边才是「理论最优够不着」。）
 
 
 
@@ -721,9 +904,67 @@ $l^+$ 整个消掉了 —— 一条只有一个变量的曲线，峰在 $t=\ln2$
 
 ### 我的解答
 
+先说一下我计算之前的猜测：应该是 0.5。这个编码是这个概率分布下最优的编码，最优的编码理论上就应该充分利用编码本身。下面这两个也并不是一个非常严谨的证明。
+
+$L(C_3,X)=H(X)=1.75$，也就是说 平均意义上 N 个字符平均会被编码为 1.75N 个 bit，其中有 0.5N 个来自a，0.5N 个来自 b，0.375N 个来自 c，0.375N 个 来自 d。那么平均而言 1 的个数就是 0 * 0.5N + 1/2* 0.5N + 2/3 * 0.375N + 3/3 * 0.375N = 0.875N，0.875 / 1.75 = 0.5。
+
+另一个视角是 N 个字符中有 0.5N 个a, 0.25N 个 b，0.125N 个 c，0.125N 个 d，因此 1 的个数是 0 * 0.5N + 1 * 0.25N + 2 * 0.125N + 3 * 0.125N = 0.875N, 同理 0 的个数也是 0.875N, 所以是 0.5
+
 
 
 ### 判卷
+
+**$1/2$ 对。而且你写的三样东西，正好覆盖了作者列的三个答案里的两个 —— 还绕开了他专门拿出来示众的那个错答案。**
+
+书页 106-107 的解答分三段：一个**错答案**、一个「同风格的正确答案」、一个「更有力的信息论答案」。逐个对照。
+
+#### 一、你没有掉进那个错答案
+
+作者先摆出来的错答案（书页 106，式 5.34-5.35）：
+
+> "We can pick a random bit by first picking a random source symbol $x_i$ with probability $p_i$, then picking a random bit from $c(x_i)$. If we define $f_i$ to be the fraction of the bits of $c(x_i)$ that are 1s, we find
+> $P(\text{bit is 1})=\sum_i p_i f_i = 1/2\times0+1/4\times1/2+1/8\times2/3+1/8\times1=1/3$."
+
+它错在哪（书页 107）：
+
+> "This answer is wrong because it falls for the **bus-stop fallacy**, which was introduced in exercise 2.35 (p.38)... by waiting for a bus at a random time, you bias your selection of a bus in favour of buses that follow a large gap... Similarly, the symbols $c$ and $d$ get encoded into longer-length binary strings than $a$, so when we pick a bit from the compressed string at random, we are **more likely to land in a bit belonging to a $c$ or a $d$** than would be given by the probabilities $p_i$. All the probabilities need to be **scaled up by $l_i$**, and renormalized."
+
+**你的第一种算法就是这个错答案的改正版。** 你先把总比特按来源拆开 —— $0.5N$ 来自 $a$、$0.5N$ 来自 $b$、$0.375N$ 来自 $c$、$0.375N$ 来自 $d$（也就是按 $p_il_i$ 分，不是按 $p_i$ 分），再对每一份乘上该码字里 1 的比例 $f_i$（$0,\frac12,\frac23,\frac33$）。写成式子就是
+
+$$P(\text{bit is }1)=\frac{\sum_i p_i l_i f_i}{\sum_i p_i l_i},$$
+
+**逐字就是作者的式 (5.38)。** 你没被随机抽一个 bit 的取样偏差骗到 —— 差别只在一个 $l_i$ 的权重，而这正是那两页专门在讲的东西。（第 2 章的公交车站那道题 Ex 2.35 是同一个陷阱的原型，回头可以对照着看。）
+
+#### 二、你的第二种算法就是作者「同风格的正确答案」
+
+> "Every time symbol $x_i$ is encoded, $l_i$ bits are added to the binary string, of which $f_i l_i$ are 1s... So the fraction of 1s in the transmitted string is
+> $\dfrac{\sum_i p_i f_i l_i}{\sum_i p_i l_i}=\dfrac{1/2\times0+1/4\times1+1/8\times2+1/8\times3}{7/4}=\dfrac{7/8}{7/4}=1/2$."
+
+你的 $0\cdot0.5N+1\cdot0.25N+2\cdot0.125N+3\cdot0.125N=0.875N$，除以 $1.75N$ —— **同一个式子的展开形式。**
+
+（顺带：你的两种算法其实是**同一个式子换了个结合顺序** —— 一个先按来源分总比特再乘 $f_i$，一个直接数每个码字里 1 的个数 $f_il_i$。$p_il_i\cdot f_i=p_i\cdot f_il_i$，所以它们必然给同一个数。这不算两条独立的验证。）
+
+#### 三、你「计算之前的猜测」才是作者的第三个、也是最有力的答案
+
+> 「应该是 0.5。这个编码是这个概率分布下最优的编码，最优的编码理论上就应该充分利用编码本身。」
+
+你说「下面这两个也并不是一个非常严谨的证明」—— **但你猜的那个理由本身就能做成严谨证明**，而且比上面两种算式都强。作者管它叫 Information-theoretic answer（书页 107）：
+
+> "The encoded string $c$ is the output of an optimal compressor that compresses samples from $X$ down to an expected length of $H(X)$ bits. We can't expect to compress this data any further. But if the probability $P(\text{bit is 1})$ were not equal to $1/2$ then it would be possible to compress the binary string further (using a block compression code, say). Therefore $P(\text{bit is 1})$ must be equal to $1/2$; indeed **the probability of any sequence of $l$ bits in the compressed stream taking on any particular value must be $2^{-l}$. The output of a perfect compressor is always perfectly random bits.**"
+>
+> "To put it another way, if $P(\text{bit is 1})$ were not equal to $1/2$, then the information content per bit of the compressed string would be at most $H_2(P(1))$, which would be less than 1; but this contradicts the fact that we can recover the original data from $c$, so the information content per bit of the compressed string must be $H(X)/L(C,X)=1$."
+
+**注意它比 $1/2$ 强得多**：它顺带说出压缩流里**任意 $l$ 位窗口取任何值的概率都是 $2^{-l}$**，而算式 (5.38) 只给得出单个 bit 的边缘概率。你把它当成「不严谨的直觉」放过去了，其实它是三个答案里唯一能一次性给出全部结论的那个。
+
+#### 四、这个论证有个前提，而它在这里恰好成立
+
+信息论论证的最后一步用的是 $H(X)/L(C,X)=1$，**它要求 $L=H$ 严格取等** —— 也就是这个码是完美的。$C_3$ 满足（$\mathcal{P}_X=\{1/2,1/4,1/8,1/8\}$ 是 dyadic 分布，$L=H=1.75$，正是你在 Ex 5.25 里证的那种情形）。
+
+**换个源就不成立了。** 取 $\mathcal{P}_X=\{0.6,0.4\}$，Huffman 只能给 $\{0,1\}$，$L=1>H=0.971$，压缩流里 $P(\text{bit is }1)=0.4\ne1/2$ —— 式 (5.38) 照样算得对，信息论论证则失效，因为压缩根本没到位。作者也点了这一条：
+
+> "For a general symbol code and a general ensemble, the expectation (5.38) is the correct answer. **But in this case**, we can use a more powerful argument."
+
+**「in this case」是有内容的。** 结论一句话：**式 (5.38) 永远对；「答案是 $1/2$」只在 $L=H$ 时对。**
 
 
 
@@ -734,9 +975,46 @@ $l^+$ 整个消掉了 —— 一条只有一个变量的曲线，峰在 $t=\ln2$
 
 ### 我的解答
 
+老实说，这只是我出于直觉的答案。并不知道怎么做严格的数学证明。
 
+显然就是把 Huffman Code 算法中的 2 改成 q：拿出 q 个概率最低的 symbol，用 0~q-1区分开，合并成一个 symbol， 循环。
 
 ### 判卷
+
+**「把 2 换成 $q$」是对的，但漏了作者整段解答里唯一那个非平凡的点 —— 而且这个漏洞会让算法真的产出次优码。**
+
+书页 107-108 的解答，第一句就是「只有一处不同」：
+
+> "The general Huffman coding algorithm for an encoding alphabet with $q$ symbols has **one difference** from the binary case. The process of combining $q$ symbols into 1 symbol **reduces the number of symbols by $q-1$**. So if we start with $A$ symbols, we'll only end up with a complete $q$-ary tree if $A \bmod (q-1)$ is equal to 1. Otherwise, we know that whatever prefix code we make, it must be an incomplete tree with a number of missing leaves equal, modulo $(q-1)$, to $A \bmod (q-1)-1$. For example, if a ternary tree is built for eight symbols, then there will unavoidably be one missing leaf in the tree."
+>
+> "The optimal $q$-ary code is made by **putting these extra leaves in the longest branch of the tree**. This can be achieved by **adding the appropriate number of symbols to the original source symbol set, all of these extra symbols having probability zero.** The total number of leaves is then equal to $r(q-1)+1$, for some integer $r$. The symbols are then repeatedly combined by taking the $q$ symbols with smallest probability and replacing them by a single symbol, as in the binary Huffman coding algorithm."
+
+#### 为什么这不是个技术性的边角
+
+每次合并把符号数减少 $q-1$，所以从 $A$ 个符号出发，**能不能一路合并到只剩 1 个，取决于 $A\equiv1\pmod{q-1}$**。二元时 $q-1=1$，任何 $A$ 都满足 —— 这就是为什么二元 Huffman 从来不需要这一步，也是为什么「把 2 改成 $q$」看上去毫无破绽。
+
+不满足时，你的算法会在**最后一次**合并时只剩下不足 $q$ 个符号，于是把缺口留在了**树根附近**；而正确做法是把缺口塞进**最深的那条枝**。差别不是美观问题：
+
+**一个四符号、三元字母表的反例**（$q=3$，$\mathcal{P}=\{\frac14,\frac14,\frac14,\frac14\}$，$A\bmod(q-1)=4\bmod2=0\ne1$）：
+
+| | 过程 | 码长 | 三元 Kraft $\sum 3^{-l_i}$ | $L$ |
+| --- | --- | --- | --- | --- |
+| **你的算法** | 取 3 个最小的合并 $\to$ 剩 $\{3/4,1/4\}$，只剩两个，凑合合并 | $\{1,2,2,2\}$ | $2/3$ | $1.75$ |
+| **补一个零概率符号**（补到 5 个） | 取 3 个最小 $\{0,\frac14,\frac14\}$ 合并 $\to$ 剩 $\{\frac12,\frac14,\frac14\}$，三个一起合并 | $\{1,1,2,2\}$ | $8/9$ | **$1.5$** |
+
+$1.5<1.75$，**你的版本严格次优**。而且看 Kraft 那一列就知道差在哪：$2/3$ 离 1 差得远（浪费了整整一枝），$8/9$ 才是作者说的「不可避免的那一个缺口」。（长度 $\{1,1,1,2\}$ 更短，但三元 Kraft $=3\cdot\frac13+\frac19>1$，不可行 —— 所以 $\{1,1,2,2\}$ 就是最优。）
+
+#### 修正后的完整算法
+
+1. 补零概率符号，直到符号总数 $A'\equiv1\pmod{q-1}$（等价地 $A'=r(q-1)+1$）；
+2. 反复取 $q$ 个概率最小的符号合并成一个，分支用 $0,\dots,q-1$ 标号；
+3. 直到只剩 1 个符号。零概率的哑符号自然落在最深处，丢掉它们的码字即可。
+
+上例里 $q=3$、$A=4$：$4\bmod2=0$，补 1 个到 5，$5\bmod2=1$ ✓。作者自己举的例子是 $q=3$、$A=8$：$8\bmod2=0$，同样补 1 个到 9，于是「there will unavoidably be one missing leaf」。
+
+#### 关于「不知道怎么做严格的数学证明」
+
+**最优性的证明不用重写，二元那套原样能用。** 书页 105-106 证 Huffman 最优（Ex 5.16 的解答，本轮没做）走的是反证：假定有个更优的对手码给两个最小概率符号不等长的码字，然后交换出矛盾。换成 $q$ 元只要把「两个最小」改成「$q$ 个最小」、把「完备二叉树没有孤零零的最长码字」改成「完备 $q$ 叉树的最深一层至少有 $q$ 个兄弟」。**真正需要额外论证的恰恰是你漏掉的那一条** —— 为什么缺口必须放在最深的枝上，而不是别处。
 
 
 

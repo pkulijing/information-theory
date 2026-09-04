@@ -70,13 +70,13 @@ def x_n(n: int, p0: float):
             next_names += [name + "0", name + "1"]
         names = next_names
 
-    print("n = ", n, ", names = ", names)
+    # print("n = ", n, ", names = ", names)
 
     symbols = [Symbol(name, prob(name, p0)) for name in names]
 
     huffman_code = huffman(symbols)
 
-    print(f"code for n = {n}, p0 = {p0}, p1 = {1 - p0}\n{huffman_code}")
+    # print(f"code for n = {n}, p0 = {p0}, p1 = {1 - p0}\n{huffman_code}")
     print(
         f"expected length = {huffman_code.expected_length():5.2f}, entropy = {huffman_code.entropy():5.2f}"
     )
@@ -110,6 +110,7 @@ def ex27():
 
 
 def ex28():
+
     for total in [3, 7, 96, 125, 126, 127]:
         symbols = [Symbol(str(i), 1 / total) for i in range(total)]
         huffman_code = huffman(symbols)
@@ -125,6 +126,26 @@ def ex28():
 
         print(f"total = {total}, len_count = {len_count}")
         print(huffman_code.expected_length() - huffman_code.entropy())
+
+
+def ex29_cal(n: int, p0: float):
+    names = [""]
+    for _ in range(0, n):
+        next_names = []
+        for name in names:
+            next_names += [name + "0", name + "1"]
+        names = next_names
+
+    symbols = [Symbol(name, prob(name, p0)) for name in names]
+
+    huffman_code = huffman(symbols)
+
+    print(f"n={n}, extra ratio={huffman_code.expected_length() / huffman_code.entropy() - 1:5.2f}")
+
+
+def ex29():
+    for i in range(1, 25):
+        ex29_cal(i, 0.99)
 
 
 if __name__ == "__main__":
