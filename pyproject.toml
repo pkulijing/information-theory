@@ -1,5 +1,7 @@
 [project]
 name = "itila"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 version = "0.1.0"
 description = "MacKay《Information Theory, Inference, and Learning Algorithms》一书算法的自实现，配套逐章学习记录"
 readme = "README.md"

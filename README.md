@@ -111,3 +111,7 @@ pre-commit install   # 启用 commit 闸门（首次）
 ## 开发流程
 
 本项目遵循[全局 Constitution](https://github.com/pkulijing/claude-code-global/blob/master/GLOBAL_AGENTS.md) 中定义的「需求 - 计划 - 执行 - 总结」四步开发模式。**一章 = 一个开发轮次 = 一个 issue**，文档记录见 `docs/`。
+
+## 许可证
+
+pkulijing 的原创笔记和代码采用 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)。第三方内容沿用各自的许可。课程与教材原文、图表、数据集和作业框架不在授权范围内。
